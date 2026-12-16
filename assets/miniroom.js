@@ -257,130 +257,127 @@
   }
 
   function drawCeoDesk(g, t) {
-    shadowBox(g, 226, 208, 150);
+    shadowBox(g, 234, 214, 146);
     /* 다리 */
-    px(g, 232, 190, 8, 18, P.woodMid);
-    px(g, 232, 203, 8, 5, P.woodDeep);
-    px(g, 366, 190, 8, 18, P.woodMid);
-    px(g, 366, 203, 8, 5, P.woodDeep);
+    px(g, 240, 196, 8, 18, P.woodMid);
+    px(g, 240, 209, 8, 5, P.woodDeep);
+    px(g, 368, 196, 8, 18, P.woodMid);
+    px(g, 368, 209, 8, 5, P.woodDeep);
     /* 서랍장(앞면) */
-    px(g, 238, 176, 130, 24, "#f6e8ff");
-    px(g, 238, 176, 130, 2, "#fdf6ff");
-    px(g, 238, 196, 130, 4, "#e6d3f6");
-    px(g, 252, 181, 46, 14, "#efdfff");
-    px(g, 252, 181, 46, 1, "#fff8ff");
-    px(g, 254, 187, 6, 2, "#b9a4d8");
-    px(g, 306, 181, 46, 14, "#efdfff");
-    px(g, 306, 181, 46, 1, "#fff8ff");
-    px(g, 324, 187, 6, 2, "#b9a4d8");
+    px(g, 246, 182, 124, 24, "#f9efff");
+    px(g, 246, 182, 124, 2, "#fffbff");
+    px(g, 246, 202, 124, 4, "#e6d3f6");
+    px(g, 258, 187, 44, 13, "#f1e3ff");
+    px(g, 258, 187, 44, 1, "#fff8ff");
+    px(g, 260, 192, 6, 2, "#b9a4d8");
+    px(g, 310, 187, 44, 13, "#f1e3ff");
+    px(g, 310, 187, 44, 1, "#fff8ff");
+    px(g, 328, 192, 6, 2, "#b9a4d8");
     /* 상판 */
-    px(g, 226, 168, 150, 8, P.cream);
-    px(g, 226, 168, 150, 2, "#fffdf9");
-    px(g, 226, 174, 150, 3, "#e7d3b9");
-    px(g, 226, 176, 150, 1, "#d8bd9c");
+    px(g, 234, 166, 146, 8, P.cream);
+    px(g, 234, 166, 146, 2, "#fffdf9");
+    px(g, 234, 172, 146, 3, "#e7d3b9");
+    px(g, 234, 174, 146, 1, "#d8bd9c");
 
     /* 모니터 */
-    px(g, 296, 130, 58, 38, "#5a4a7a");
-    px(g, 298, 132, 54, 34, "#463a63");
-    px(g, 300, 134, 50, 30, "#d7f1ff");
-    px(g, 300, 134, 50, 9, "#c3e8ff");
-    px(g, 303, 137, 14, 2, "#8fc4e6");
-    px(g, 303, 141, 9, 2, "#a9d4ec");
-    px(g, 323, 145, 6, 5, "#ff8fbe");
-    px(g, 325, 143, 2, 2, "#ff8fbe");
-    px(g, 324, 150, 4, 2, "#ff8fbe");
-    px(g, 329, 140, 14, 2, "#eaf7ff");
-    px(g, 329, 144, 11, 2, "#eaf7ff");
-    px(g, 322, 168, 6, 3, "#4a3d68");
-    px(g, 314, 170, 22, 2, "#4a3d68");
+    px(g, 300, 128, 58, 38, "#5a4a7a");
+    px(g, 302, 130, 54, 34, "#463a63");
+    px(g, 304, 132, 50, 30, "#d7f1ff");
+    px(g, 304, 132, 50, 9, "#c3e8ff");
+    px(g, 307, 135, 14, 2, "#8fc4e6");
+    px(g, 307, 139, 9, 2, "#a9d4ec");
+    px(g, 327, 143, 6, 5, "#ff8fbe");
+    px(g, 329, 141, 2, 2, "#ff8fbe");
+    px(g, 328, 148, 4, 2, "#ff8fbe");
+    px(g, 333, 138, 14, 2, "#eaf7ff");
+    px(g, 333, 142, 11, 2, "#eaf7ff");
+    px(g, 326, 166, 6, 3, "#4a3d68");
+    px(g, 318, 168, 22, 2, "#4a3d68");
 
     /* 키보드 · 마우스 */
-    px(g, 262, 172, 34, 5, "#f4eefb");
-    for (var k = 0; k < 8; k++) px(g, 264 + k * 4, 173, 2, 2, "#d8cfe8");
-    px(g, 302, 173, 5, 4, "#f4eefb");
+    px(g, 264, 170, 34, 5, "#f4eefb");
+    for (var k = 0; k < 8; k++) px(g, 266 + k * 4, 171, 2, 2, "#d8cfe8");
+    px(g, 304, 171, 5, 4, "#f4eefb");
 
     /* 명패 */
-    px(g, 236, 160, 22, 8, P.white);
-    px(g, 238, 162, 14, 2, "#ff9ecb");
-    px(g, 236, 167, 22, 1, "#e5d8f0");
-    px(g, 236, 160, 22, 1, "#f7effc");
+    px(g, 242, 158, 22, 8, P.white);
+    px(g, 244, 160, 14, 2, "#ff9ecb");
+    px(g, 242, 165, 22, 1, "#e5d8f0");
 
     /* 머그컵 + 김 */
-    px(g, 352, 156, 11, 9, P.white);
-    px(g, 352, 156, 11, 2, "#ffe9f3");
-    px(g, 363, 158, 3, 5, P.white);
-    px(g, 354, 165, 7, 1, "#e7dcf4");
+    px(g, 352, 154, 11, 9, P.white);
+    px(g, 352, 154, 11, 2, "#ffe9f3");
+    px(g, 363, 156, 3, 5, P.white);
+    px(g, 354, 163, 7, 1, "#e7dcf4");
     var steam = Math.floor(t / 420) % 3;
-    px(g, 356, 152 - steam, 1, 2, "rgba(255,255,255,.9)");
-    px(g, 359, 149 - ((steam + 1) % 3), 1, 2, "rgba(255,255,255,.65)");
+    px(g, 356, 150 - steam, 1, 2, "rgba(255,255,255,.9)");
+    px(g, 359, 147 - ((steam + 1) % 3), 1, 2, "rgba(255,255,255,.65)");
   }
 
   function drawCeoChair(g) {
-    px(g, 300, 182, 30, 16, "#c3b1e4");
-    px(g, 300, 182, 30, 3, "#d6c8f0");
-    px(g, 298, 196, 34, 6, "#b6a2dc");
-    px(g, 304, 202, 4, 8, "#a48fc9");
-    px(g, 326, 202, 4, 8, "#a48fc9");
+    px(g, 300, 186, 30, 14, "#c3b1e4");
+    px(g, 300, 186, 30, 3, "#e0d3f4");
+    px(g, 298, 198, 34, 6, "#b6a2dc");
+    px(g, 304, 204, 4, 8, "#a48fc9");
+    px(g, 326, 204, 4, 8, "#a48fc9");
   }
 
   function drawStoreTable(g) {
-    shadowBox(g, 112, 204, 110);
+    shadowBox(g, 108, 202, 110);
     /* 다리 */
-    px(g, 118, 182, 7, 20, P.woodMid);
-    px(g, 118, 197, 7, 5, P.woodDeep);
-    px(g, 210, 182, 7, 20, P.woodMid);
-    px(g, 210, 197, 7, 5, P.woodDeep);
-    /* 앞면(수납) */
-    px(g, 124, 176, 88, 8, "#ffeef7");
-    px(g, 124, 176, 88, 1, "#fff8fc");
-    px(g, 124, 182, 88, 2, "#f0d8e8");
-    /* 상판 */
-    px(g, 112, 166, 110, 8, P.cream);
-    px(g, 112, 166, 110, 2, "#fffdf9");
-    px(g, 112, 172, 110, 3, "#e7d3b9");
+    px(g, 114, 180, 7, 20, P.woodMid);
+    px(g, 114, 195, 7, 5, P.woodDeep);
+    px(g, 206, 180, 7, 20, P.woodMid);
+    px(g, 206, 195, 7, 5, P.woodDeep);
+    /* 가운데 칸 */
+    px(g, 121, 174, 82, 6, "#f2ddc2");
+    px(g, 121, 174, 82, 1, "#fbeeda");
+    /* 상판(나무) */
+    px(g, 108, 164, 110, 8, "#eccfaa");
+    px(g, 108, 164, 110, 2, "#f8e3c6");
+    px(g, 108, 170, 110, 3, "#d9b189");
+    px(g, 108, 172, 110, 1, "#c9a37c");
 
     /* 택배 상자 더미 */
-    px(g, 116, 138, 30, 28, "#e8c9a4");
-    px(g, 116, 138, 30, 3, "#f4dcbf");
-    px(g, 130, 138, 5, 28, "#ffd977");
-    px(g, 120, 146, 10, 7, P.white);
-    px(g, 122, 148, 5, 1, "#c9b49a");
-    px(g, 122, 150, 4, 1, "#d8c6ad");
-    px(g, 121, 121, 22, 17, "#f0d6b4");
-    px(g, 121, 121, 22, 2, "#fae6cd");
-    px(g, 129, 121, 4, 17, "#ffe08a");
-    px(g, 148, 150, 16, 16, "#f5ddc0");
-    px(g, 148, 150, 16, 2, "#fbe9d3");
-    px(g, 154, 150, 3, 16, "#ffe9a8");
+    px(g, 112, 136, 30, 28, "#e8c9a4");
+    px(g, 112, 136, 30, 3, "#f4dcbf");
+    px(g, 126, 136, 5, 28, "#ffd977");
+    px(g, 116, 144, 10, 7, P.white);
+    px(g, 118, 146, 5, 1, "#c9b49a");
+    px(g, 118, 148, 4, 1, "#d8c6ad");
+    px(g, 117, 119, 22, 17, "#f0d6b4");
+    px(g, 117, 119, 22, 2, "#fae6cd");
+    px(g, 125, 119, 4, 17, "#ffe08a");
+    px(g, 144, 148, 16, 16, "#f5ddc0");
+    px(g, 144, 148, 16, 2, "#fbe9d3");
+    px(g, 150, 148, 3, 16, "#ffe9a8");
 
-    /* 포토엽서 · 봉투 뭉치 (납작하게) */
-    px(g, 168, 162, 44, 4, "#ffd6e8");
-    px(g, 170, 160, 42, 2, "#fffdf7");
-    px(g, 172, 158, 38, 2, "#ffeef7");
-    px(g, 174, 156, 34, 2, P.white);
-    px(g, 178, 159, 2, 2, "#ff9ecb");
-    px(g, 182, 159, 2, 2, "#ff9ecb");
-    px(g, 178, 161, 6, 1, "#ff9ecb");
-    px(g, 174, 163, 30, 1, "#e7dcf4");
+    /* 포토엽서 · 봉투 뭉치 */
+    px(g, 164, 160, 44, 4, "#ffd6e8");
+    px(g, 166, 158, 42, 2, "#fffdf7");
+    px(g, 168, 156, 38, 2, "#ffeef7");
+    px(g, 170, 154, 34, 2, P.white);
+    px(g, 174, 157, 2, 2, "#ff9ecb");
+    px(g, 178, 157, 2, 2, "#ff9ecb");
+    px(g, 174, 159, 6, 1, "#ff9ecb");
 
     /* 테이프 · 가위 */
-    ell(g, 160, 162, 5, 3, "#ffe9a8");
-    ell(g, 160, 162, 2, 1, "#f6e0c4");
-    px(g, 150, 157, 9, 2, "#c9bcd8");
-    px(g, 152, 155, 4, 2, "#ff9ecb");
+    ell(g, 156, 160, 5, 3, "#ffe9a8");
+    ell(g, 156, 160, 2, 1, "#f6e0c4");
+    px(g, 146, 155, 9, 2, "#c9bcd8");
+    px(g, 148, 153, 4, 2, "#ff9ecb");
 
-    /* 명함 · 작은 스탠드 */
-    px(g, 208, 156, 10, 10, P.white);
-    px(g, 209, 157, 8, 3, "#c9f0e2");
-    px(g, 209, 161, 6, 1, "#d9cfe8");
+    /* 명함꽂이 */
+    px(g, 208, 154, 8, 10, "#e7dcff");
+    px(g, 209, 155, 6, 3, "#c9f0e2");
   }
 
   function drawStoreChair(g) {
-    px(g, 136, 156, 26, 14, "#ffd6e8");
-    px(g, 136, 156, 26, 2, "#ffe9f3");
-    px(g, 136, 170, 26, 4, "#f5bcd7");
-    px(g, 138, 174, 3, 8, "#e8b7cf");
-    px(g, 157, 174, 3, 8, "#e8b7cf");
+    px(g, 130, 152, 24, 12, "#ffd6e8");
+    px(g, 130, 152, 24, 2, "#ffe9f3");
+    px(g, 130, 164, 24, 4, "#f5bcd7");
+    px(g, 132, 168, 3, 8, "#e8b7cf");
+    px(g, 149, 168, 3, 8, "#e8b7cf");
   }
 
   function drawCafe(g, t) {
@@ -579,20 +576,20 @@
   var PEOPLE = [
     {
       key: "ceo", look: "ceo", name: "차슬기", role: "대표", tab: "ceo", msgAuthor: "대표",
-      x: 262, y: 198, dir: 1, state: "work", timer: 6, phase: -1, current: "desk",
+      x: 262, y: 204, dir: 1, state: "work", timer: 6, phase: -1, current: "desk",
       defaultLine: "오늘도 하나씩 해보자!",
       stations: [
-        { id: "desk", x: 262, y: 198, dir: 1, kind: "work", w: 5, i: 1 },
+        { id: "desk", x: 262, y: 204, dir: 1, kind: "work", w: 5, i: 1 },
         { id: "board", x: 196, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
         { id: "lounge", x: 196, y: 226, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
     {
       key: "oi", look: "oi", name: "오이", role: "피클 비서", tab: "store", msgAuthor: "오이",
-      x: 190, y: 184, dir: 1, state: "work", timer: 8, phase: -1, current: "store",
+      x: 190, y: 182, dir: 1, state: "work", timer: 8, phase: -1, current: "store",
       defaultLine: "커피 한 잔 내리고 올게요",
       stations: [
-        { id: "store", x: 190, y: 184, dir: 1, kind: "work", w: 5, i: 1 },
+        { id: "store", x: 190, y: 182, dir: 1, kind: "work", w: 5, i: 1 },
         { id: "cafe", x: 62, y: 206, dir: 1, kind: "work", w: 2, i: 3 },
         { id: "board", x: 216, y: 208, dir: -1, kind: "work", w: 1, i: 2 },
         { id: "lounge", x: 160, y: 224, dir: 1, kind: "rest", w: 1, i: 3 }
@@ -766,7 +763,7 @@
       { y: 150, fn: function () { drawStoreChair(ctx); } },
       { y: 178, fn: function () { drawCeoChair(ctx); } },
       { y: 190, fn: function () { drawStoreTable(ctx); } },
-      { y: 200, fn: function () { drawCeoDesk(ctx, t); } },
+      { y: 208, fn: function () { drawCeoDesk(ctx, t); } },
       { y: 214, fn: function () { drawCafe(ctx, t); } },
       { y: 232, fn: function () { drawFloorPlant(ctx, 10, 232); } },
       { y: 238, fn: function () { drawFloorPlant(ctx, 360, 238); } },

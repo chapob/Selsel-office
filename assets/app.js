@@ -391,11 +391,15 @@
     return (String(author).trim()[0] || "?").toUpperCase();
   }
 
+  var lastCount = -1;
+
   function renderChat() {
     var box = $("#chatStream");
+    var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
     var list = S.messages.slice().sort(function (a, b) { return a.at - b.at; });
     if (!list.length) {
       box.innerHTML = '<p class="chat-empty">아직 메모가 없어요. 아래에서 첫 보고를 남겨 보세요.</p>';
+      lastCount = 0;
       return;
     }
     var out = [], lastDay = "";
@@ -416,7 +420,10 @@
         '<div class="msg-text">' + esc(m.text) + "</div></div></div>");
     });
     box.innerHTML = out.join("");
-    box.scrollTop = box.scrollHeight;
+    if (list.length !== lastCount || nearBottom || lastCount === -1) {
+      box.scrollTop = box.scrollHeight;
+    }
+    lastCount = list.length;
   }
 
   function renderChatNote() {
@@ -577,6 +584,16 @@
   }
 
   /* ── 렌더: 전체 ───────────────────────────────────────── */
+  function signature() {
+    return [
+      S.messages.length,
+      S.messages.length ? S.messages[S.messages.length - 1].id : "",
+      Object.keys(S.tasks).sort().map(function (k) { return k + ":" + (S.tasks[k].done ? 1 : 0) + ":" + (S.tasks[k].status || ""); }).join(","),
+      Object.keys(S.agents).sort().map(function (k) { return k + ":" + S.agents[k].status; }).join(",")
+    ].join("|");
+  }
+  var lastSig = "";
+
   function renderAll() {
     renderStats();
     renderFloor();
@@ -589,6 +606,7 @@
     renderComposer();
     renderModalStatus();
     renderStamp();
+    lastSig = signature();
   }
 
   function renderStamp() {
@@ -711,7 +729,7 @@
 
       S.lastSync = Date.now();
       setMode("live");
-      renderAll();
+      if (signature() !== lastSig) renderAll(); else renderStamp();
       flushPending();
       startSSE();
       scheduleSync(8000);

@@ -98,7 +98,8 @@
 
   /* ── Firebase REST ─────────────────────────────────────── */
   function dbUrl(path) {
-    return DB_URL + path + ".json";
+    var p = String(path || "").replace(/^\/+/, "");
+    return DB_URL + "/" + (p ? p + ".json" : ".json");
   }
 
   function dbGet(path) {

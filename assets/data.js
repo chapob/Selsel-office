@@ -200,7 +200,12 @@ const SCHEMA_TEXT = `{
               "status":"진행 중 | 대표 확인 대기 | 완료",
               "title":"할 일", "assigned":"2026-12-16", "done":false }
   },
-  "meta": { "seededAt": 1765846800000, "version": 1 }
+  "meta": { "seededAt": 1797379200000, "version": 1 },
+
+  /* 참고용 현황 — AI는 읽기만 (수정은 tasks/messages/agents로) */
+  "store":   { "deadline":"2026-12-21", "stats":[…], "plans":[…] },
+  "events":  [ { "org":"대구시 금주의 퀴즈", "announce":"12/21", "state":"done" }, … ],
+  "finance": { "products":[…], "addons":[…], "memo":"…" }
 }`;
 
 const RULES_TEXT = `{

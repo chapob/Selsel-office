@@ -335,21 +335,21 @@
   }
 
   var ROOM_SHAPE = {
-    ceo:   { cls: "",          desk: function () {
+    ceo:   { cls: "", desk: function () {
       return ceoDesk("결정·확인 " + pendingCount(null, "대표") + "건 대기", false, "🖊️");
-    } },
-    store: { cls: "",          desk: function () {
+    }, props: "☕ 🪴 📋" },
+    store: { cls: "", desk: function () {
       return agentDesk("oi", taskWork("store-christmas", "크리스마스 마감 준비"), true, "🛍️") +
              ceoDesk(taskWork("store-calendar", "포토달력 등록 대기"), false, "📦");
-    } },
-    quiz:  { cls: "",          desk: function () {
+    }, props: "📦 ✂️ 🎀 🧾" },
+    quiz:  { cls: "", desk: function () {
       return agentDesk("oi", taskWork("quiz-track", "발표일 확인 중"), true, "🎁") +
              emptyDesk("뮤즈", "연동 대기 중");
-    } },
-    fin:   { cls: "",          desk: function () {
+    }, props: "🎁 🎉 📮" },
+    fin:   { cls: "", desk: function () {
       return ceoDesk(taskWork("fin-margin", "원가 입력 대기"), false, "🧾") +
              emptyDesk("뮤즈", "정산 표 대기");
-    } }
+    }, props: "🧮 📈 💳" }
   };
 
   function renderFloor() {
@@ -364,7 +364,11 @@
         '<div class="room-top"><span class="room-emoji" aria-hidden="true">' + r.emoji + "</span>" +
         '<span class="room-name">' + esc(r.name) + "</span>" +
         '<span class="room-count">일 ' + open + "</span></div>" +
-        '<div class="room-floor">' + shape.desk() + "</div></button>";
+        '<div class="room-floor">' + shape.desk() +
+        '<div class="room-props"><span class="props-label">책상 위</span>' +
+        (shape.props || "").split(" ").map(function (p) {
+          return '<span aria-hidden="true">' + p + "</span>";
+        }).join("") + "</div></div></button>";
     }).join("");
     $("#floor").innerHTML = html;
 
@@ -499,9 +503,9 @@
 
     $("#storeBody").innerHTML =
       '<div class="sect"><div class="sect-head"><h3>주력 상품</h3></div>' +
-      '<div class="grid2">' + stats + "</div></div>" +
+      '<div class="grid-auto">' + stats + "</div></div>" +
       '<div class="sect"><div class="sect-head"><h3>신상품 기획안</h3><span class="tiny">준비된 순서대로</span></div>' +
-      '<div class="grid2">' + plans + "</div>" +
+      '<div class="grid-auto">' + plans + "</div>" +
       '<p class="footnote">' + esc(STORE.memo) + "</p></div>" +
       '<div class="sect"><div class="sect-head"><h3>바로 열기</h3></div><div class="linkrow">' + links + "</div></div>" +
       '<div class="sect"><div class="sect-head"><h3>이 팀이 하는 일</h3></div>' + todoHtml + "</div>";
@@ -565,7 +569,7 @@
 
     $("#finBody").innerHTML =
       '<div class="sect"><div class="sect-head"><h3>가격표</h3>' +
-      '<span class="tiny">2026-12-16 기준</span></div><div class="grid2">' + cards + "</div></div>" +
+      '<span class="tiny">2026-12-16 기준</span></div><div class="grid-auto">' + cards + "</div></div>" +
       '<div class="sect"><div class="sect-head"><h3>추가옵션 9종</h3></div><div class="chips" style="margin-top:0">' + addons + "</div></div>" +
       '<div class="sect"><div class="sect-head"><h3>이 팀이 하는 일</h3></div>' + todoHtml + "</div>" +
       '<p class="footnote">' + esc(FINANCE.memo) + "</p>";
@@ -791,7 +795,18 @@
       meta: { seededAt: Date.now(), version: 1 },
       agents: agents,
       messages: messages,
-      tasks: tasks
+      tasks: tasks,
+      /* 팀 현황은 AI가 읽기만 하는 참고 자료 */
+      store: {
+        deadline: STORE.deadline,
+        deadlineLabel: STORE.deadlineLabel,
+        stats: STORE.stats,
+        links: STORE.links,
+        plans: STORE.plans,
+        memo: STORE.memo
+      },
+      events: EVENTS,
+      finance: FINANCE
     }).then(function () {
       toast("빈 DB에 기본 데이터를 채워 넣었어요");
     }).catch(function () {});
@@ -825,8 +840,10 @@
     $("#modal").hidden = false;
     document.body.style.overflow = "hidden";
     renderModalStatus();
+    var card = $(".modal-card");
+    if (card) card.scrollTop = 0;
     var btn = $(".modal-card .btn-primary");
-    if (btn) btn.focus();
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
   }
   function closeModal() {
     $("#modal").hidden = true;

@@ -280,7 +280,7 @@
   function renderTabs() {
     $("#tabs").innerHTML = TABS.map(function (t, i) {
       return '<button class="tab" role="tab" id="tab-' + t.id + '" data-tab="' + t.id + '"' +
-        ' aria-controls="panel-' + t.id + '" aria-selected="' + (i === 1 ? "true" : "false") + '"' +
+        ' aria-controls="panel-' + t.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '"' +
         ">" + esc(t.label) + "</button>";
     }).join("");
   }
@@ -292,89 +292,37 @@
       if (btn) btn.setAttribute("aria-selected", on ? "true" : "false");
       if (panel) panel.hidden = !on;
     });
+    /* 미니룸은 평면도 탭이 보일 때만 움직임 */
+    if (window.MiniRoom) {
+      if (id === "floor") MiniRoom.start(); else MiniRoom.stop();
+    }
     var active = $("#tab-" + id);
     if (active && active.scrollIntoView) {
       try { active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {}
     }
   }
 
-  /* ── 렌더: 평면도 ──────────────────────────────────────── */
-  function agentDesk(agentId, work, on, prop) {
-    var a = S.agents[agentId];
-    if (!a) return "";
-    return '<div class="desk">' +
-      '<div class="avatar avatar-' + esc(a.tone) + '">' + esc(a.letter) + "</div>" +
-      '<div class="desk-info"><span class="desk-name">' + esc(a.name) + "</span>" +
-      '<span class="desk-work' + (on ? " on" : "") + '"><i class="wd"></i>' + esc(work) + "</span></div>" +
-      '<span class="desk-prop" aria-hidden="true">' + (prop || "") + "</span></div>";
-  }
-
-  function ceoDesk(work, on, prop) {
-    return '<div class="desk">' +
-      '<div class="avatar avatar-ceo">슬</div>' +
-      '<div class="desk-info"><span class="desk-name">차슬기</span>' +
-      '<span class="desk-work' + (on ? " on" : "") + '"><i class="wd"></i>' + esc(work) + "</span></div>" +
-      '<span class="desk-prop" aria-hidden="true">' + (prop || "") + "</span></div>";
-  }
-
-  function emptyDesk(name, work) {
-    return '<div class="desk">' +
-      '<div class="avatar avatar-empty">+</div>' +
-      '<div class="desk-info"><span class="desk-name">' + esc(name) + "</span>" +
-      '<span class="desk-work"><i class="wd"></i>' + esc(work) + "</span></div>" +
-      '<span class="desk-prop" aria-hidden="true">🪑</span></div>';
-  }
-
-  function taskWork(id, fb) {
-    var t = mergedTasks().filter(function (x) { return x.id === id; })[0];
-    return t ? t.work : fb;
-  }
-  function pendingCount(team, owner) {
-    return mergedTasks().filter(function (t) {
-      return !t.done && t.owner === owner && (!team || t.team === team);
-    }).length;
-  }
-
-  var ROOM_SHAPE = {
-    ceo:   { cls: "", desk: function () {
-      return ceoDesk("결정·확인 " + pendingCount(null, "대표") + "건 대기", false, "🖊️");
-    }, props: "☕ 🪴 📋" },
-    store: { cls: "", desk: function () {
-      return agentDesk("oi", taskWork("store-christmas", "크리스마스 마감 준비"), true, "🛍️") +
-             ceoDesk(taskWork("store-calendar", "포토달력 등록 대기"), false, "📦");
-    }, props: "📦 ✂️ 🎀 🧾" },
-    quiz:  { cls: "", desk: function () {
-      return agentDesk("oi", taskWork("quiz-track", "발표일 확인 중"), true, "🎁") +
-             emptyDesk("뮤즈", "연동 대기 중");
-    }, props: "🎁 🎉 📮" },
-    fin:   { cls: "", desk: function () {
-      return ceoDesk(taskWork("fin-margin", "원가 입력 대기"), false, "🧾") +
-             emptyDesk("뮤즈", "정산 표 대기");
-    }, props: "🧮 📈 💳" }
-  };
-
+  /* ── 렌더: 평면도(픽셀 미니룸) ───────────────────────────── */
   function renderFloor() {
-    var html = ROOMS.map(function (r) {
-      var shape = ROOM_SHAPE[r.id] || ROOM_SHAPE.fin;
-      var open = mergedTasks().filter(function (t) {
-        if (t.done) return false;
-        return r.id === "ceo" ? t.owner === "대표" : t.team === r.id;
-      }).length;
-      return '<button class="room ' + shape.cls + '" type="button" data-goto="' + r.tab + '"' +
-        ' aria-label="' + esc(r.name) + ' 탭으로 이동">' +
-        '<div class="room-top"><span class="room-emoji" aria-hidden="true">' + r.emoji + "</span>" +
-        '<span class="room-name">' + esc(r.name) + "</span>" +
-        '<span class="room-count">일 ' + open + "</span></div>" +
-        '<div class="room-floor">' + shape.desk() +
-        '<div class="room-props"><span class="props-label">책상 위</span>' +
-        (shape.props || "").split(" ").map(function (p) {
-          return '<span aria-hidden="true">' + p + "</span>";
-        }).join("") + "</div></div></button>";
-    }).join("");
-    $("#floor").innerHTML = html;
-
     var now = new Date();
     $("#floorClock").textContent = timeLabel(now.getTime()) + " 기준";
+
+    /* 싸이월드처럼 TODAY / TOTAL 방문(메모) 수 */
+    var visits = $("#roomVisits");
+    if (visits) {
+      var today = todayKey();
+      var todayCount = S.messages.filter(function (m) { return dayKey(m.at) === today; }).length;
+      visits.textContent = "TODAY " + todayCount + " · TOTAL " + S.messages.length;
+    }
+
+    if (window.MiniRoom) {
+      MiniRoom.sync({
+        agents: S.agents,
+        messages: S.messages,
+        tasks: mergedTasks(),
+        mode: S.mode
+      });
+    }
   }
 
   /* ── 렌더: 채팅 ────────────────────────────────────────── */
@@ -906,6 +854,7 @@
       var b = e.target.closest("[data-goto]");
       if (b) selectTab(b.getAttribute("data-goto"));
     });
+    window.addEventListener("pagehide", function () { if (window.MiniRoom) MiniRoom.stop(); });
 
     $("#authorChips").addEventListener("click", function (e) {
       var b = e.target.closest("[data-author]");
@@ -964,7 +913,13 @@
     });
 
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) refresh();
+      if (document.hidden) {
+        if (window.MiniRoom) MiniRoom.stop();
+      } else {
+        refresh();
+        var fp = $("#panel-floor");
+        if (window.MiniRoom && fp && !fp.hidden) MiniRoom.start();
+      }
     });
 
     window.addEventListener("online", function () { refresh(); });
@@ -996,7 +951,8 @@
     });
 
     bind();
-    selectTab("chat");
+    if (window.MiniRoom) MiniRoom.init({ onOpenTab: selectTab, onToast: toast });
+    selectTab("floor");
     renderAll();
     bootstrap();
 

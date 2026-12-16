@@ -1,8 +1,8 @@
 /* ============================================================
    슬슬 스튜디오 · 싸이월드 미니룸 픽셀 오피스
    384 × 256 픽셀 아트 캔버스 + DOM 말풍선/이름표
-   · 대표 책상 · 슬슬토어 작업대 · 이벤트 게시판 · 카페 코너
-   · 차슬기 / 오이 / 뮤즈가 2프레임 걷기 + 좌우 반전으로 돌아다님
+   · 대표 책상 · 슬슬토어 작업대 · 이벤트 게시판 · 카페 코너 · 라운지
+   · 차슬기 / 오이 / 뮤즈 : 2프레임 걷기 + 좌우 반전, 일하는 곳/쉬는 곳 이동
    ============================================================ */
 (function (global) {
   "use strict";
@@ -12,7 +12,7 @@
   /* ---------- 팔레트 ---------- */
   var P = {
     ink: "#4a3d68",
-    wall: "#fdeef6", wallLine: "#f9e3ee", wallShade: "#f7e2ef",
+    wall: "#fdeef6", wallLine: "#fae6f1", wallShade: "#f7e2ef", wallTop: "#f7e6f2",
     ceiling: "#dccbf7", ceilingEdge: "#c2abea",
     floor: "#f8e0c9", floor2: "#f3d6bb", floorSeam: "#e3bf9d",
     wood: "#e9c9a6", woodMid: "#d8b189", woodDeep: "#b98f68",
@@ -43,77 +43,91 @@
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function short(s, n) {
     s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-    n = n || 26;
+    n = n || 28;
     return s.length > n ? s.slice(0, n - 1) + "…" : s;
   }
 
   /* ---------- 벽 · 바닥 (정적 배경) ---------- */
-  function cloud(g, x, y, s) {
-    s = s || 1;
-    ell(g, x, y, 7 * s, 3 * s, "#ffffff");
-    ell(g, x + 5 * s, y - 2 * s, 5 * s, 3 * s, "#ffffff");
-    ell(g, x - 5 * s, y + 1 * s, 4 * s, 2 * s, "#f5fbff");
+  function cloud(g, x, y) {
+    ell(g, x, y, 7, 3, "#ffffff");
+    ell(g, x + 5, y - 2, 5, 3, "#ffffff");
+    ell(g, x - 5, y + 1, 4, 2, "#f6fcff");
   }
-  function note(g, x, y, w, h, c) {
+  function sticky(g, x, y, w, h, c) {
     px(g, x, y, w, h, c);
-    px(g, x, y + h - 1, w, 1, "rgba(106,90,148,.18)");
-    px(g, x + w - 1, y, 1, h, "rgba(106,90,148,.14)");
-    px(g, x + 2, y + 3, 2, 2, "#6a5a94");
-    px(g, x + 5, y + h - 5, w - 8, 1, "rgba(106,90,148,.35)");
-    px(g, x + 5, y + h - 8, w - 12, 1, "rgba(106,90,148,.25)");
+    px(g, x, y + h - 1, w, 1, "rgba(106,90,148,.16)");
+    px(g, x + w - 1, y, 1, h, "rgba(106,90,148,.12)");
+    px(g, x + 2, y + 2, 2, 2, "#6a5a94");
+    px(g, x + 4, y + h - 5, w - 8, 1, "rgba(106,90,148,.32)");
+    px(g, x + 4, y + h - 8, w - 12, 1, "rgba(106,90,148,.24)");
   }
 
   function drawWindow(g, x, y) {
-    px(g, x - 10, y - 12, 124, 3, "#c9a7ff");
+    /* 커튼 봉 */
+    px(g, x - 8, y - 12, 120, 3, "#c9a7ff");
+    px(g, x - 8, y - 12, 3, 3, "#a98bf0");
+    px(g, x + 109, y - 12, 3, 3, "#a98bf0");
+    /* 창틀 */
     px(g, x - 4, y - 4, 112, 84, "#c9b4e8");
     px(g, x - 2, y - 2, 108, 80, P.white);
+    /* 하늘 */
     px(g, x + 2, y + 2, 100, 72, P.sky);
-    px(g, x + 2, y + 40, 100, 34, P.skySoft);
-    px(g, x + 2, y + 2, 100, 3, P.skyTop);
-    cloud(g, x + 20, y + 18, 1);
-    cloud(g, x + 66, y + 30, 1);
-    px(g, x + 74, y + 12, 3, 3, "#ffe28a");
+    px(g, x + 2, y + 2, 100, 4, P.skyTop);
+    px(g, x + 2, y + 42, 100, 32, P.skySoft);
+    cloud(g, x + 22, y + 20);
+    cloud(g, x + 62, y + 32);
+    px(g, x + 76, y + 12, 3, 3, "#ffe28a");
+    px(g, x + 78, y + 10, 3, 1, "#ffe28a");
+    px(g, x + 78, y + 16, 3, 1, "#ffe28a");
+    /* 창살 */
     px(g, x + 50, y + 2, 3, 72, P.white);
-    px(g, x + 2, y + 34, 100, 3, P.white);
-    px(g, x - 10, y - 9, 10, 78, "#ffc9e2");
-    px(g, x - 8, y - 9, 2, 78, "#ffb3d4");
-    px(g, x + 102, y - 9, 10, 78, "#ffc9e2");
-    px(g, x + 104, y - 9, 2, 78, "#ffb3d4");
-    px(g, x - 4, y - 6, 112, 2, "#e0cdf5");
+    px(g, x + 2, y + 36, 100, 3, P.white);
+    /* 커튼 */
+    px(g, x - 10, y - 9, 11, 80, "#ffc9e2");
+    px(g, x - 8, y - 9, 3, 80, "#ffb3d4");
+    px(g, x - 4, y - 9, 2, 80, "#ffd9e9");
+    px(g, x + 101, y - 9, 11, 80, "#ffc9e2");
+    px(g, x + 103, y - 9, 2, 80, "#ffd9e9");
+    px(g, x + 107, y - 9, 3, 80, "#ffb3d4");
+    /* 창턱 */
     px(g, x - 6, y + 80, 116, 5, P.white);
+    px(g, x - 6, y + 80, 116, 1, "#f3ecfb");
     px(g, x - 6, y + 83, 116, 3, "#e6d3f0");
     /* 창턱 화분 */
-    px(g, x + 4, y + 72, 9, 8, "#c98b6b");
-    px(g, x + 3, y + 74, 11, 2, "#e0a882");
-    px(g, x + 6, y + 66, 2, 6, "#6fbf8f");
-    px(g, x + 2, y + 68, 4, 2, "#8fd6a8");
-    px(g, x + 9, y + 66, 4, 2, "#8fd6a8");
-    px(g, x + 13, y + 70, 2, 2, "#ffd0e6");
+    px(g, x + 4, y + 72, 10, 8, "#c98b6b");
+    px(g, x + 3, y + 72, 12, 2, "#e0a882");
+    px(g, x + 7, y + 64, 2, 8, "#6fbf8f");
+    px(g, x + 3, y + 66, 4, 2, "#8fd6a8");
+    px(g, x + 10, y + 64, 5, 2, "#8fd6a8");
+    px(g, x + 13, y + 68, 2, 2, "#ffd0e6");
+    px(g, x + 13, y + 70, 2, 2, "#ffe9a8");
   }
 
   function drawBoard(g, x, y) {
-    /* 이벤트 게시판 */
     px(g, x, y, 106, 68, "#c79a6a");
+    px(g, x, y, 106, 2, "#d8ae80");
     px(g, x + 2, y + 2, 102, 64, "#f6e0c4");
-    px(g, x + 2, y + 2, 102, 2, "#ecd0ac");
+    px(g, x + 2, y + 2, 102, 2, "#efd2ad");
     px(g, x + 2, y + 64, 102, 2, "#e2c49c");
-    note(g, x + 10, y + 10, 24, 18, "#ffd0e3");
-    note(g, x + 40, y + 14, 26, 16, "#c9f0e2");
-    note(g, x + 72, y + 8, 22, 21, "#ffe9a8");
-    note(g, x + 18, y + 34, 30, 22, "#fffdf7");
-    note(g, x + 56, y + 40, 26, 18, "#e7dcff");
+    /* 메모들 */
+    sticky(g, x + 8, y + 10, 26, 20, "#ffd0e3");
+    sticky(g, x + 38, y + 14, 28, 17, "#c9f0e2");
+    sticky(g, x + 72, y + 8, 24, 22, "#ffe9a8");
+    sticky(g, x + 16, y + 36, 32, 22, "#fffdf7");
+    sticky(g, x + 54, y + 42, 28, 18, "#e7dcff");
     /* 하트 스티커 */
-    px(g, x + 66, y + 20, 2, 2, "#f471a8");
-    px(g, x + 68, y + 20, 2, 2, "#f471a8");
-    px(g, x + 66, y + 22, 4, 2, "#f471a8");
-    px(g, x + 67, y + 24, 2, 1, "#f471a8");
+    px(g, x + 64, y + 18, 2, 2, "#f471a8");
+    px(g, x + 66, y + 18, 2, 2, "#f471a8");
+    px(g, x + 64, y + 20, 4, 2, "#f471a8");
+    px(g, x + 65, y + 22, 2, 1, "#f471a8");
     /* 색종이 */
     px(g, x + 88, y + 52, 3, 2, "#8fe3c4");
     px(g, x + 92, y + 48, 2, 3, "#ff9ecb");
-    px(g, x + 6, y + 56, 2, 2, "#ffd977");
+    px(g, x + 6, y + 58, 2, 2, "#ffd977");
     /* 제목 띠 */
-    px(g, x + 26, y - 6, 54, 8, "#ffd977");
-    px(g, x + 26, y + 1, 54, 1, "#e8bd52");
+    px(g, x + 24, y - 7, 56, 9, "#ffd977");
+    px(g, x + 24, y + 1, 56, 1, "#e8bd52");
+    px(g, x + 24, y - 7, 56, 1, "#ffe9a8");
   }
 
   function drawShelf(g, x, y) {
@@ -146,20 +160,20 @@
   function drawClock(g, cx, cy) {
     ell(g, cx, cy, 11, 11, "#e0cdf5");
     ell(g, cx, cy, 10, 10, P.white);
-    ell(g, cx, cy, 8, 8, "#f7efff");
-    px(g, cx, cy - 8, 1, 2, "#b3a4cd");
-    px(g, cx, cy + 7, 1, 1, "#b3a4cd");
-    px(g, cx - 8, cy, 2, 1, "#b3a4cd");
-    px(g, cx + 7, cy, 1, 1, "#b3a4cd");
+    ell(g, cx, cy, 8, 8, "#f8f2ff");
+    px(g, cx, cy - 7, 1, 2, "#b3a4cd");
+    px(g, cx, cy + 6, 1, 1, "#b3a4cd");
+    px(g, cx - 7, cy, 2, 1, "#b3a4cd");
+    px(g, cx + 6, cy, 1, 1, "#b3a4cd");
     px(g, cx, cy - 5, 1, 6, P.ink);
     px(g, cx, cy, 5, 1, P.ink);
-    px(g, cx - 3, cy - 2, 1, 1, "#f471a8");
+    px(g, cx - 2, cy - 2, 1, 1, "#f471a8");
   }
 
   function drawRug(g, cx, cy, rx, ry) {
     ell(g, cx, cy, rx, ry, "#ffe3f1");
     ell(g, cx, cy, rx - 5, ry - 4, "#ffd2e8");
-    ell(g, cx, cy, rx - 14, ry - 10, "#ffe9f3");
+    ell(g, cx, cy, rx - 14, ry - 9, "#ffe9f3");
     px(g, cx - rx + 2, cy, 2, 1, "#ffc0dd");
     px(g, cx + rx - 3, cy, 2, 1, "#ffc0dd");
     for (var i = -3; i <= 3; i++) px(g, cx + i * 18, cy + ry - 1, 1, 2, "#ffc0dd");
@@ -171,240 +185,261 @@
     var g = c.getContext("2d");
     g.imageSmoothingEnabled = false;
 
-    /* 벽 */
-    px(g, 0, 0, W, 158, P.wall);
-    for (var x = 0; x < W; x += 24) px(g, x, 8, 3, 148, P.wallLine);
-    for (var x2 = 12; x2 < W; x2 += 24) px(g, x2, 8, 1, 148, P.wallShade);
+    /* 벽지 */
+    px(g, 0, 0, W, 152, P.wall);
+    for (var x = 0; x < W; x += 24) px(g, x, 8, 3, 144, P.wallLine);
+    for (var x2 = 12; x2 < W; x2 += 24) px(g, x2, 8, 1, 144, P.wallShade);
+    px(g, 0, 0, W, 1, "#efd8e9");
+
+    /* 천장 몰딩 */
     px(g, 0, 0, W, 8, P.ceiling);
     px(g, 0, 8, W, 2, P.ceilingEdge);
-    px(g, 0, 0, W, 2, "#cbb6ef");
 
     /* 전구 줄 */
-    px(g, 0, 20, W, 1, "#e7dcf4");
+    px(g, 0, 18, W, 1, "#e7dcf4");
     for (var lx = 16; lx < W; lx += 28) {
-      px(g, lx, 20, 1, 3, "#d3c4ec");
-      px(g, lx - 1, 23, 3, 3, "#ffe28a");
-      px(g, lx, 24, 1, 1, "#fff8d6");
+      px(g, lx, 18, 1, 3, "#d3c4ec");
+      px(g, lx - 1, 21, 3, 3, "#ffe28a");
+      px(g, lx, 22, 1, 1, "#fff8d6");
     }
 
-    drawWindow(g, 26, 26);
-    drawBoard(g, 156, 28);
-    drawShelf(g, 264, 34);
-    drawClock(g, 344, 54);
+    drawWindow(g, 26, 24);
+    drawBoard(g, 152, 26);
+    drawShelf(g, 264, 32);
+    drawClock(g, 344, 118);
 
-    /* 걸레받이 + 바닥 */
-    px(g, 0, 150, W, 4, "#f4e7f1");
-    px(g, 0, 150, W, 1, "#e7d3e5");
-    px(g, 0, 154, W, 4, "#efdff0");
-    px(g, 0, 158, W, H - 158, P.floor);
+    /* 걸레받이 */
+    px(g, 0, 146, W, 4, "#f0e0ee");
+    px(g, 0, 146, W, 1, "#e5d1e4");
+    px(g, 0, 150, W, 3, "#e9d7ec");
 
-    for (var row = 0; row < 8; row++) {
-      var y = 158 + row * 13;
-      if (row % 2 === 0) px(g, 0, y, W, 13, P.floor2);
+    /* 바닥 */
+    px(g, 0, 153, W, H - 153, P.floor);
+    px(g, 0, 153, W, 14, "#fbe6d2");
+    for (var row = 0; row < 7; row++) {
+      var y = 153 + row * 15;
+      if (row % 2 === 1) px(g, 0, y, W, 15, P.floor2);
     }
-    for (var row2 = 0; row2 < 9; row2++) {
-      var yy = 158 + row2 * 13;
+    for (var row2 = 0; row2 < 8; row2++) {
+      var yy = 153 + row2 * 15;
       px(g, 0, yy, W, 1, P.floorSeam);
-      var off = (row2 % 2) * 20;
-      for (var sx = off; sx < W; sx += 40) px(g, sx, yy, 1, 13, P.floorSeam);
+      var off = (row2 % 2) * 26;
+      for (var sx = off; sx < W; sx += 52) px(g, sx, yy, 1, 15, P.floorSeam);
     }
 
-    /* 러그 */
-    drawRug(g, 196, 230, 98, 30);
-    /* 방석 */
-    ell(g, 196, 226, 11, 4, "#ffe9f3");
-    ell(g, 160, 222, 10, 4, "#fff2c9");
-    ell(g, 232, 222, 10, 4, "#e7dcff");
-    px(g, 188, 224, 16, 1, "#f7c8dd");
+    /* 러그 + 방석 */
+    drawRug(g, 196, 224, 88, 27);
+    ell(g, 160, 222, 11, 4, "#fff2c9");
+    ell(g, 214, 220, 11, 4, "#e7dcff");
+    ell(g, 196, 226, 12, 4, "#ffe9f3");
     px(g, 152, 220, 16, 1, "#f0dfa8");
-    px(g, 224, 220, 16, 1, "#cfc0f0");
+    px(g, 206, 218, 16, 1, "#cfc0f0");
+    px(g, 188, 224, 16, 1, "#f7c8dd");
 
-    /* 벽 콘센트 디테일 */
-    px(g, 0, 146, W, 1, "#f0e2f0");
     return c;
   }
 
   /* ---------- 가구 ---------- */
-  function drawCeoChair(g) {
-    px(g, 288, 176, 30, 16, "#c3b1e4");
-    px(g, 288, 176, 30, 3, "#d6c8f0");
-    px(g, 286, 190, 34, 6, "#b6a2dc");
-    px(g, 292, 196, 4, 8, "#a48fc9");
-    px(g, 314, 196, 4, 8, "#a48fc9");
+  function shadowBox(g, x, y, w) {
+    ell(g, x + w / 2, y, w / 2, 3, "rgba(150,110,80,.16)");
   }
 
   function drawCeoDesk(g, t) {
-    /* 책상 상판 */
-    px(g, 238, 168, 132, 7, P.white);
-    px(g, 238, 168, 132, 2, "#fff6e5");
-    px(g, 238, 175, 132, 3, "#e5cdb2");
-    px(g, 244, 178, 7, 26, P.woodMid);
-    px(g, 244, 200, 7, 4, P.woodDeep);
-    px(g, 356, 178, 7, 26, P.woodMid);
-    px(g, 356, 200, 7, 4, P.woodDeep);
-    px(g, 262, 180, 84, 2, "#d8c2a6");
+    shadowBox(g, 226, 208, 150);
+    /* 다리 */
+    px(g, 232, 190, 8, 18, P.woodMid);
+    px(g, 232, 203, 8, 5, P.woodDeep);
+    px(g, 366, 190, 8, 18, P.woodMid);
+    px(g, 366, 203, 8, 5, P.woodDeep);
+    /* 서랍장(앞면) */
+    px(g, 238, 176, 130, 24, "#f6e8ff");
+    px(g, 238, 176, 130, 2, "#fdf6ff");
+    px(g, 238, 196, 130, 4, "#e6d3f6");
+    px(g, 252, 181, 46, 14, "#efdfff");
+    px(g, 252, 181, 46, 1, "#fff8ff");
+    px(g, 254, 187, 6, 2, "#b9a4d8");
+    px(g, 306, 181, 46, 14, "#efdfff");
+    px(g, 306, 181, 46, 1, "#fff8ff");
+    px(g, 324, 187, 6, 2, "#b9a4d8");
+    /* 상판 */
+    px(g, 226, 168, 150, 8, P.cream);
+    px(g, 226, 168, 150, 2, "#fffdf9");
+    px(g, 226, 174, 150, 3, "#e7d3b9");
+    px(g, 226, 176, 150, 1, "#d8bd9c");
 
     /* 모니터 */
-    px(g, 272, 132, 64, 40, "#5a4a7a");
-    px(g, 274, 134, 60, 36, "#4a3d68");
-    px(g, 276, 136, 56, 32, "#d7f1ff");
-    px(g, 276, 136, 56, 10, "#c3e8ff");
-    px(g, 280, 141, 16, 2, "#8fc4e6");
-    px(g, 280, 145, 10, 2, "#a9d4ec");
-    px(g, 296, 146, 6, 5, "#ff8fbe");
-    px(g, 298, 144, 2, 2, "#ff8fbe");
-    px(g, 297, 151, 4, 2, "#ff8fbe");
-    px(g, 300, 155, 8, 2, "#ffffff");
-    px(g, 298, 172, 12, 4, "#4a3d68");
-    px(g, 288, 176, 32, 3, "#4a3d68");
+    px(g, 296, 130, 58, 38, "#5a4a7a");
+    px(g, 298, 132, 54, 34, "#463a63");
+    px(g, 300, 134, 50, 30, "#d7f1ff");
+    px(g, 300, 134, 50, 9, "#c3e8ff");
+    px(g, 303, 137, 14, 2, "#8fc4e6");
+    px(g, 303, 141, 9, 2, "#a9d4ec");
+    px(g, 323, 145, 6, 5, "#ff8fbe");
+    px(g, 325, 143, 2, 2, "#ff8fbe");
+    px(g, 324, 150, 4, 2, "#ff8fbe");
+    px(g, 329, 140, 14, 2, "#eaf7ff");
+    px(g, 329, 144, 11, 2, "#eaf7ff");
+    px(g, 322, 168, 6, 3, "#4a3d68");
+    px(g, 314, 170, 22, 2, "#4a3d68");
 
-    /* 키보드 + 마우스 */
-    px(g, 282, 180, 44, 6, "#f2ecf9");
-    for (var k = 0; k < 11; k++) px(g, 284 + k * 4, 181, 2, 2, "#d8cfe8");
-    px(g, 284, 184, 40, 1, "#d8cfe8");
-    px(g, 332, 182, 6, 4, "#efe6f7");
+    /* 키보드 · 마우스 */
+    px(g, 262, 172, 34, 5, "#f4eefb");
+    for (var k = 0; k < 8; k++) px(g, 264 + k * 4, 173, 2, 2, "#d8cfe8");
+    px(g, 302, 173, 5, 4, "#f4eefb");
 
     /* 명패 */
-    px(g, 246, 160, 28, 7, P.white);
-    px(g, 248, 162, 20, 2, "#ff9ecb");
-    px(g, 246, 167, 28, 1, "#e5d8f0");
+    px(g, 236, 160, 22, 8, P.white);
+    px(g, 238, 162, 14, 2, "#ff9ecb");
+    px(g, 236, 167, 22, 1, "#e5d8f0");
+    px(g, 236, 160, 22, 1, "#f7effc");
 
-    /* 머그컵 + 김이 올라오는 모습 */
-    px(g, 336, 158, 11, 9, P.white);
-    px(g, 336, 158, 11, 2, "#ffe9f3");
-    px(g, 347, 160, 3, 5, P.white);
-    px(g, 338, 167, 7, 1, "#e7dcf4");
-    var steam = Math.floor(t / 380) % 3;
-    px(g, 340, 154 - steam, 1, 2, "rgba(255,255,255,.88)");
-    px(g, 343, 151 - ((steam + 1) % 3), 1, 2, "rgba(255,255,255,.7)");
-
-    /* 스탠드 */
-    px(g, 352, 156, 4, 12, "#b6a2dc");
-    px(g, 346, 150, 14, 6, "#ffd977");
-    px(g, 348, 150, 10, 2, "#ffe9a8");
-    px(g, 350, 168, 10, 2, "#a48fc9");
+    /* 머그컵 + 김 */
+    px(g, 352, 156, 11, 9, P.white);
+    px(g, 352, 156, 11, 2, "#ffe9f3");
+    px(g, 363, 158, 3, 5, P.white);
+    px(g, 354, 165, 7, 1, "#e7dcf4");
+    var steam = Math.floor(t / 420) % 3;
+    px(g, 356, 152 - steam, 1, 2, "rgba(255,255,255,.9)");
+    px(g, 359, 149 - ((steam + 1) % 3), 1, 2, "rgba(255,255,255,.65)");
   }
 
-  function drawStoreChair(g) {
-    px(g, 150, 158, 26, 14, "#ffd6e8");
-    px(g, 150, 158, 26, 2, "#ffe9f3");
-    px(g, 152, 170, 3, 6, "#e8b7cf");
-    px(g, 171, 170, 3, 6, "#e8b7cf");
+  function drawCeoChair(g) {
+    px(g, 300, 182, 30, 16, "#c3b1e4");
+    px(g, 300, 182, 30, 3, "#d6c8f0");
+    px(g, 298, 196, 34, 6, "#b6a2dc");
+    px(g, 304, 202, 4, 8, "#a48fc9");
+    px(g, 326, 202, 4, 8, "#a48fc9");
   }
 
   function drawStoreTable(g) {
-    /* 상자 더미 */
-    px(g, 128, 148, 30, 24, "#e8c9a4");
-    px(g, 128, 148, 30, 3, "#f2d8b8");
-    px(g, 141, 148, 5, 24, "#ffd977");
-    px(g, 132, 154, 9, 6, P.white);
-    px(g, 134, 156, 5, 1, "#c9b49a");
-    px(g, 134, 158, 4, 1, "#d8c6ad");
-    px(g, 133, 132, 22, 17, "#f0d6b4");
-    px(g, 136, 126, 16, 7, "#e8c9a4");
-    px(g, 143, 126, 3, 23, "#ffe08a");
+    shadowBox(g, 104, 204, 118);
+    /* 다리 */
+    px(g, 110, 182, 7, 20, P.woodMid);
+    px(g, 110, 197, 7, 5, P.woodDeep);
+    px(g, 210, 182, 7, 20, P.woodMid);
+    px(g, 210, 197, 7, 5, P.woodDeep);
+    /* 앞면(수납) */
+    px(g, 116, 176, 96, 8, "#ffeef7");
+    px(g, 116, 176, 96, 1, "#fff8fc");
+    px(g, 116, 182, 96, 2, "#f0d8e8");
+    /* 상판 */
+    px(g, 104, 166, 118, 8, P.cream);
+    px(g, 104, 166, 118, 2, "#fffdf9");
+    px(g, 104, 172, 118, 3, "#e7d3b9");
 
-    /* 택배 봉투 · 포토엽서 */
-    px(g, 196, 160, 38, 11, P.white);
-    px(g, 196, 160, 38, 2, "#ffe9f3");
-    px(g, 199, 164, 20, 1, "#d9cfe8");
-    px(g, 199, 166, 26, 1, "#e7dcf4");
-    px(g, 210, 164, 2, 2, "#ff9ecb");
-    px(g, 214, 164, 2, 2, "#ff9ecb");
-    px(g, 210, 166, 6, 1, "#ff9ecb");
-    px(g, 198, 168, 34, 3, "#ffd6e8");
+    /* 택배 상자 더미 */
+    px(g, 110, 138, 32, 28, "#e8c9a4");
+    px(g, 110, 138, 32, 3, "#f4dcbf");
+    px(g, 124, 138, 5, 28, "#ffd977");
+    px(g, 114, 146, 9, 7, P.white);
+    px(g, 116, 148, 5, 1, "#c9b49a");
+    px(g, 116, 150, 4, 1, "#d8c6ad");
+    px(g, 116, 122, 22, 17, "#f0d6b4");
+    px(g, 116, 122, 22, 2, "#fae6cd");
+    px(g, 124, 122, 4, 17, "#ffe08a");
+    px(g, 144, 148, 16, 18, "#f5ddc0");
+    px(g, 144, 148, 16, 2, "#fbe9d3");
+    px(g, 150, 148, 3, 18, "#ffe9a8");
+
+    /* 포토엽서 · 봉투 */
+    px(g, 176, 154, 42, 12, P.white);
+    px(g, 176, 154, 42, 2, "#ffe9f3");
+    px(g, 179, 158, 22, 1, "#d9cfe8");
+    px(g, 179, 160, 28, 1, "#e7dcf4");
+    px(g, 190, 157, 2, 2, "#ff9ecb");
+    px(g, 194, 157, 2, 2, "#ff9ecb");
+    px(g, 190, 159, 6, 1, "#ff9ecb");
+    px(g, 178, 162, 38, 4, "#ffd6e8");
 
     /* 테이프 · 가위 */
-    ell(g, 190, 168, 5, 3, "#ffe9a8");
-    ell(g, 190, 168, 2, 1, "#f6e0c4");
-    px(g, 176, 163, 10, 2, "#c9bcd8");
-    px(g, 178, 161, 4, 2, "#ff9ecb");
+    ell(g, 168, 162, 5, 3, "#ffe9a8");
+    ell(g, 168, 162, 2, 1, "#f6e0c4");
+    px(g, 158, 158, 9, 2, "#c9bcd8");
+    px(g, 160, 156, 4, 2, "#ff9ecb");
+  }
 
-    /* 상판 */
-    px(g, 120, 172, 110, 6, "#fff6e8");
-    px(g, 120, 172, 110, 2, "#fffdf7");
-    px(g, 120, 178, 110, 3, "#e5cdb2");
-    px(g, 126, 181, 6, 16, P.woodMid);
-    px(g, 218, 181, 6, 16, P.woodMid);
-    px(g, 126, 192, 6, 4, P.woodDeep);
-    px(g, 218, 192, 6, 4, P.woodDeep);
+  function drawStoreChair(g) {
+    px(g, 136, 156, 26, 14, "#ffd6e8");
+    px(g, 136, 156, 26, 2, "#ffe9f3");
+    px(g, 136, 170, 26, 4, "#f5bcd7");
+    px(g, 138, 174, 3, 8, "#e8b7cf");
+    px(g, 157, 174, 3, 8, "#e8b7cf");
   }
 
   function drawCafe(g, t) {
-    /* 카운터 */
-    px(g, 26, 190, 88, 26, "#e9d6f8");
-    px(g, 26, 190, 88, 3, "#f5eaff");
-    px(g, 30, 198, 80, 1, "#dcc7f2");
-    px(g, 30, 206, 80, 1, "#dcc7f2");
-    px(g, 22, 186, 96, 5, "#fffaf2");
-    px(g, 22, 191, 96, 3, "#d9c2ef");
-    px(g, 30, 216, 6, 8, "#c9b0e4");
-    px(g, 104, 216, 6, 8, "#c9b0e4");
+    shadowBox(g, 20, 224, 92);
+    /* 카운터 몸통 */
+    px(g, 22, 188, 90, 30, "#e9d6f8");
+    px(g, 22, 188, 90, 3, "#f6ecff");
+    px(g, 28, 196, 78, 1, "#dcc7f2");
+    px(g, 28, 206, 78, 1, "#dcc7f2");
+    px(g, 28, 214, 78, 3, "#d3bce8");
+    px(g, 22, 214, 90, 3, "#cbb3e4");
+    px(g, 28, 218, 8, 8, "#c0a6dc");
+    px(g, 98, 218, 8, 8, "#c0a6dc");
+    /* 상판 */
+    px(g, 18, 182, 98, 6, "#fffaf2");
+    px(g, 18, 182, 98, 2, "#fffdf9");
+    px(g, 18, 187, 98, 3, "#d9c2ef");
 
     /* 커피머신 */
-    px(g, 34, 164, 28, 22, "#6a5a94");
-    px(g, 36, 166, 24, 7, "#cdefff");
-    px(g, 38, 168, 4, 3, "#8fd6f2");
-    px(g, 46, 168, 4, 3, "#8fd6f2");
-    px(g, 40, 176, 16, 2, "#7a6aa4");
-    px(g, 44, 180, 8, 3, "#4a3d68");
-    px(g, 47, 183, 2, 3, "#ff9ecb");
-    px(g, 48, 186, 8, 4, P.white);
-    px(g, 50, 187, 4, 2, "#8a6a4c");
-    px(g, 34, 186, 28, 2, "#5a4a7a");
-    /* 김 */
-    var s = Math.floor(t / 300) % 4;
-    px(g, 50, 160 - s, 1, 2, "rgba(255,255,255,.85)");
-    px(g, 53, 157 - ((s + 2) % 4), 1, 2, "rgba(255,255,255,.6)");
+    px(g, 28, 156, 30, 26, "#6a5a94");
+    px(g, 28, 156, 30, 2, "#7d6ba8");
+    px(g, 30, 158, 26, 8, "#cdefff");
+    px(g, 33, 160, 4, 4, "#8fd6f2");
+    px(g, 41, 160, 4, 4, "#8fd6f2");
+    px(g, 49, 160, 4, 4, "#8fd6f2");
+    px(g, 34, 169, 18, 2, "#7a6aa4");
+    px(g, 38, 173, 10, 3, "#4a3d68");
+    px(g, 42, 176, 2, 3, "#ff9ecb");
+    px(g, 40, 179, 9, 3, P.white);
+    px(g, 42, 180, 5, 1, "#8a6a4c");
+    px(g, 28, 179, 30, 3, "#5a4a7a");
+    var s = Math.floor(t / 330) % 4;
+    px(g, 46, 151 - s, 1, 2, "rgba(255,255,255,.9)");
+    px(g, 49, 148 - ((s + 2) % 4), 1, 2, "rgba(255,255,255,.6)");
 
     /* 유리병 */
-    px(g, 70, 172, 9, 14, "#ffe0b0");
-    px(g, 72, 170, 5, 3, "#f0c47e");
-    px(g, 72, 176, 5, 6, "#ffd08a");
-    px(g, 84, 175, 9, 11, "#ffd0e0");
-    px(g, 86, 173, 5, 3, "#f5a8c8");
-    px(g, 86, 178, 5, 4, "#ffb9d4");
+    px(g, 62, 166, 10, 16, "#ffe0b0");
+    px(g, 64, 164, 6, 3, "#f0c47e");
+    px(g, 64, 171, 6, 7, "#ffd08a");
+    px(g, 76, 169, 10, 13, "#ffd0e0");
+    px(g, 78, 167, 6, 3, "#f5a8c8");
+    px(g, 78, 173, 6, 5, "#ffb9d4");
 
     /* 메뉴판 */
-    px(g, 98, 160, 18, 24, P.white);
-    px(g, 98, 160, 18, 3, "#ff9ecb");
-    px(g, 101, 166, 12, 1, "#c9bcd8");
-    px(g, 101, 169, 9, 1, "#d9cfe8");
-    px(g, 101, 172, 11, 1, "#d9cfe8");
-    px(g, 101, 176, 6, 1, "#ffb3d4");
-    px(g, 96, 184, 22, 2, "#c9b0e4");
-
-    /* 화분 */
-    px(g, 114, 196, 14, 14, "#c98b6b");
-    px(g, 112, 196, 18, 3, "#e0a882");
-    px(g, 118, 186, 2, 10, "#6fbf8f");
-    px(g, 114, 188, 4, 2, "#8fd6a8");
-    px(g, 121, 186, 5, 2, "#8fd6a8");
-    px(g, 124, 190, 3, 2, "#a6e6bd");
+    px(g, 90, 150, 18, 32, P.white);
+    px(g, 90, 150, 18, 3, "#ff9ecb");
+    px(g, 90, 150, 18, 1, "#ffc0dd");
+    px(g, 93, 156, 12, 1, "#c9bcd8");
+    px(g, 93, 159, 9, 1, "#d9cfe8");
+    px(g, 93, 162, 11, 1, "#d9cfe8");
+    px(g, 93, 166, 6, 1, "#ffb3d4");
+    px(g, 93, 169, 9, 1, "#e5dcf2");
+    px(g, 88, 178, 22, 4, "#c9b0e4");
   }
 
   function drawCat(g, t) {
     var sway = Math.floor(t / 900) % 2;
-    ell(g, 138, 244, 14, 6, "#f7c9a3");
-    ell(g, 138, 243, 12, 4, "#ffd9b8");
-    ell(g, 151, 240, 6, 5, "#f7c9a3");
-    px(g, 148, 236, 2, 3, "#f7c9a3");
-    px(g, 153, 236, 2, 3, "#f7c9a3");
-    px(g, 149, 237, 1, 1, "#f0a882");
-    px(g, 153, 237, 1, 1, "#f0a882");
-    px(g, 149, 241, 2, 1, "#8a6a4c");
-    px(g, 154, 241, 2, 1, "#8a6a4c");
-    px(g, 151, 243, 1, 1, "#f58fb0");
-    px(g, 128, 240, 3, 1, "#f0a882");
-    px(g, 126, 238 + sway, 3, 1, "#f7c9a3");
-    px(g, 126, 240 - sway, 3, 1, "#f7c9a3");
-    px(g, 136, 239, 5, 1, "#eeb488");
-    px(g, 143, 242, 4, 1, "#eeb488");
-    /* 자는 표시 */
+    ell(g, 138, 238, 14, 6, "#f7c9a3");
+    ell(g, 138, 237, 12, 4, "#ffd9b8");
+    ell(g, 151, 234, 6, 5, "#f7c9a3");
+    px(g, 148, 230, 2, 3, "#f7c9a3");
+    px(g, 153, 230, 2, 3, "#f7c9a3");
+    px(g, 149, 231, 1, 1, "#f0a882");
+    px(g, 153, 231, 1, 1, "#f0a882");
+    px(g, 149, 235, 2, 1, "#8a6a4c");
+    px(g, 154, 235, 2, 1, "#8a6a4c");
+    px(g, 151, 237, 1, 1, "#f58fb0");
+    px(g, 128, 234, 3, 1, "#f0a882");
+    px(g, 126, 232 + sway, 3, 1, "#f7c9a3");
+    px(g, 126, 234 - sway, 3, 1, "#f7c9a3");
+    px(g, 136, 233, 5, 1, "#eeb488");
+    px(g, 143, 236, 4, 1, "#eeb488");
     var z = Math.floor(t / 700) % 3;
-    px(g, 158, 232 - z, 3, 1, "rgba(122,91,214,.55)");
-    px(g, 159, 233 - z, 1, 1, "rgba(122,91,214,.45)");
-    px(g, 158, 234 - z, 3, 1, "rgba(122,91,214,.45)");
+    px(g, 158, 226 - z, 3, 1, "rgba(122,91,214,.5)");
+    px(g, 159, 227 - z, 1, 1, "rgba(122,91,214,.4)");
+    px(g, 158, 228 - z, 3, 1, "rgba(122,91,214,.4)");
   }
 
   function drawFloorPlant(g, x, y) {
@@ -418,7 +453,7 @@
     px(g, x + 12, y - 32, 2, 2, "#ffd0e6");
   }
 
-  /* ---------- 캐릭터 ---------- */
+  /* ---------- 캐릭터 (2배 픽셀) ---------- */
   var LOOKS = {
     ceo: {
       hair: "#7d4f3a", hair2: "#a26d4f", skin: "#ffe1c9",
@@ -442,29 +477,28 @@
     var walking = phase >= 0;
     var f = walking ? phase % 4 : 0;
     var bob = (walking && (f === 1 || f === 3)) ? -1 : 0;
-    var legL = walking ? (f === 0 ? 2 : (f === 2 ? -1 : 0)) : 0;   /* 앞으로 든 다리 */
+    var legL = walking ? (f === 0 ? 2 : (f === 2 ? -1 : 0)) : 0;
     var legR = walking ? (f === 2 ? 2 : (f === 0 ? -1 : 0)) : 0;
     var armSwing = walking ? (f === 0 ? 1 : (f === 2 ? -1 : 0)) : 0;
 
     g.save();
     g.translate(Math.round(x), Math.round(y));
+    g.scale(2, 2);
     if (dir < 0) g.scale(-1, 1);
 
-    ell(g, 0, 0, 8, 2, "rgba(74,61,104,.14)");
+    ell(g, 0, 0, 7, 1, "rgba(74,61,104,.16)");
 
-    var top, bottom;   /* 몸통 위 / 아래 */
+    var top, bottom;
     if (sit) {
-      top = -15; bottom = -5;
-      /* 접어 앉은 다리 */
+      top = -16; bottom = -5;
       px(g, -5, -5, 4, 5, L.pants);
       px(g, 2, -5, 3, 5, L.pants);
       px(g, -5, -2, 4, 2, L.shoe);
       px(g, 2, -2, 3, 2, L.shoe);
     } else {
       top = -18 + bob; bottom = -8;
-      var hL = 8 - legL, hR = 8 - legR;
-      px(g, -4, -8, 3, hL, L.pants);
-      px(g, 1, -8, 3, hR, L.pants);
+      px(g, -4, -8, 3, 8 - legL, L.pants);
+      px(g, 1, -8, 3, 8 - legR, L.pants);
       px(g, -4, -2 - legL, 3, 2, L.shoe);
       px(g, 1, -2 - legR, 3, 2, L.shoe);
     }
@@ -524,39 +558,39 @@
     g.restore();
   }
 
-  /* ---------- 사람 정의 ---------- */
+  /* ---------- 사람 정의 (좌표는 캔버스 픽셀) ---------- */
   var PEOPLE = [
     {
       key: "ceo", look: "ceo", name: "차슬기", role: "대표", tab: "ceo", msgAuthor: "대표",
-      x: 302, y: 192, dir: 1, state: "work", timer: 5, phase: -1, current: "desk",
-      defaultLine: "오늘도 천천히 하나씩!",
+      x: 262, y: 190, dir: 1, state: "work", timer: 6, phase: -1, current: "desk",
+      defaultLine: "오늘도 하나씩 해보자!",
       stations: [
-        { id: "desk", x: 302, y: 192, dir: 1, kind: "work", w: 5, i: 1 },
-        { id: "board", x: 206, y: 204, dir: 1, kind: "work", w: 2, i: 2 },
-        { id: "window", x: 72, y: 202, dir: 1, kind: "work", w: 1, i: 2 },
-        { id: "lounge", x: 196, y: 226, dir: 1, kind: "rest", w: 1, i: 4 }
+        { id: "desk", x: 262, y: 190, dir: 1, kind: "work", w: 5, i: 1 },
+        { id: "board", x: 196, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
+        { id: "window", x: 78, y: 204, dir: 1, kind: "work", w: 1, i: 2 },
+        { id: "lounge", x: 196, y: 226, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
     {
       key: "oi", look: "oi", name: "오이", role: "피클 비서", tab: "store", msgAuthor: "오이",
-      x: 168, y: 186, dir: 1, state: "work", timer: 8, phase: -1, current: "store",
-      defaultLine: "커피 한 잔 내리고 올게요 ☕",
+      x: 178, y: 184, dir: 1, state: "work", timer: 8, phase: -1, current: "store",
+      defaultLine: "커피 한 잔 내리고 올게요",
       stations: [
-        { id: "store", x: 168, y: 186, dir: 1, kind: "work", w: 5, i: 1 },
-        { id: "cafe", x: 74, y: 202, dir: 1, kind: "work", w: 2, i: 3 },
-        { id: "board", x: 190, y: 204, dir: -1, kind: "work", w: 1, i: 2 },
-        { id: "lounge", x: 160, y: 222, dir: 1, kind: "rest", w: 1, i: 3 }
+        { id: "store", x: 178, y: 184, dir: 1, kind: "work", w: 5, i: 1 },
+        { id: "cafe", x: 70, y: 206, dir: 1, kind: "work", w: 2, i: 3 },
+        { id: "board", x: 216, y: 208, dir: -1, kind: "work", w: 1, i: 2 },
+        { id: "lounge", x: 160, y: 224, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
     {
       key: "muse", look: "muse", name: "뮤즈", role: "AI 뮤즈", tab: "chat", msgAuthor: "뮤즈",
-      x: 232, y: 222, dir: -1, state: "rest", timer: 9, phase: -1, current: "lounge",
-      defaultLine: "같이 일해서 기뻐요 ✿",
+      x: 214, y: 222, dir: -1, state: "rest", timer: 9, phase: -1, current: "lounge",
+      defaultLine: "같이 일해서 기뻐요",
       stations: [
-        { id: "board", x: 224, y: 206, dir: 1, kind: "work", w: 3, i: 2 },
-        { id: "cafe", x: 92, y: 204, dir: 1, kind: "work", w: 2, i: 2 },
+        { id: "board", x: 232, y: 210, dir: 1, kind: "work", w: 3, i: 2 },
+        { id: "cafe", x: 94, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
         { id: "window", x: 60, y: 200, dir: 1, kind: "work", w: 1, i: 2 },
-        { id: "lounge", x: 232, y: 222, dir: -1, kind: "rest", w: 1, i: 5 }
+        { id: "lounge", x: 214, y: 222, dir: -1, kind: "rest", w: 1, i: 5 }
       ]
     }
   ];
@@ -565,6 +599,7 @@
   var stage = null, canvas = null, ctx = null, bubbleLayer = null, hotspotLayer = null, legendEl = null;
   var bg = null, rafId = 0, lastT = 0;
   var inited = false;
+  var openKey = "oi";
   var hooks = { onOpenTab: null, onToast: null };
 
   var HOTSPOTS = [
@@ -574,18 +609,22 @@
     { label: "카페 코너", tab: "chat" }
   ];
 
+  function byKey(k) {
+    for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].key === k) return PEOPLE[i];
+    return null;
+  }
+
   function buildBubbles() {
     PEOPLE.forEach(function (p) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "bubble bubble-" + p.key;
+      b.className = "bubble bubble-" + p.key + " is-mini";
       b.setAttribute("data-person", p.key);
       b.setAttribute("aria-label", p.name + " 말풍선 · 탭 열기");
       b.innerHTML =
         '<span class="bb-top"><i class="bb-dot"></i><b class="bb-name">' + p.name + "</b>" +
         '<span class="bb-status">대기 중</span></span>' +
-        '<span class="bb-text"></span>' +
-        '<span class="bb-go" aria-hidden="true">›</span>';
+        '<span class="bb-text"></span>';
       b.addEventListener("click", function (e) {
         e.stopPropagation();
         if (hooks.onOpenTab) hooks.onOpenTab(p.tab);
@@ -626,14 +665,8 @@
       if (!b) return;
       var p = byKey(b.getAttribute("data-person"));
       if (!p) return;
-      cyclePerson(p);
-      if (hooks.onOpenTab) hooks.onOpenTab(p.tab);
+      focusPerson(p);
     });
-  }
-
-  function byKey(k) {
-    for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].key === k) return PEOPLE[i];
-    return null;
   }
 
   /* ---------- 걷기 / 행동 ---------- */
@@ -643,7 +676,7 @@
       var w = p.working ? s.w : s.i;
       if (s.id === p.current) w = Math.max(0, w - 2);
       for (var i = 0; i < w; i++) pool.push(s);
-    }, this);
+    });
     var s = pool[Math.floor(Math.random() * pool.length)] || p.stations[0];
     p.current = s.id;
     p.tx = s.x; p.ty = s.y; p.tdir = s.dir;
@@ -656,18 +689,18 @@
     if (p.state === "walk") {
       var dx = p.tx - p.x, dy = p.ty - p.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var sp = 28 * dt;
+      var sp = 30 * dt;
       if (dist <= sp || dist < 0.6) {
         p.x = p.tx; p.y = p.ty; p.dir = p.tdir;
         p.state = p.targetKind === "rest" ? "rest" : "work";
-        p.timer = 7 + Math.random() * 11;
+        p.timer = 7 + Math.random() * 10;
         p.phase = -1;
       } else {
         p.x += dx / dist * sp;
         p.y += dy / dist * sp;
         if (Math.abs(dx) > 0.4) p.dir = dx > 0 ? 1 : -1;
         p.walked += sp;
-        p.phase = Math.floor(p.walked / 3) % 4;
+        p.phase = Math.floor(p.walked / 4) % 4;
       }
     } else {
       p.timer -= dt;
@@ -679,19 +712,20 @@
   function placeBubbles() {
     PEOPLE.forEach(function (p) {
       if (!p.el) return;
-      var leftPct = clamp(p.x, 40, W - 40) / W * 100;
-      var topPct = (p.y - (p.state === "rest" ? 27 : 31)) / H * 100;
-      p.el.style.left = leftPct.toFixed(2) + "%";
-      p.el.style.top = topPct.toFixed(2) + "%";
+      var headY = p.y - (p.state === "rest" ? 34 : 62);
+      p.el.style.left = (clamp(p.x, 44, W - 44) / W * 100).toFixed(2) + "%";
+      p.el.style.top = (headY / H * 100).toFixed(2) + "%";
       p.el.classList.toggle("is-walking", p.state === "walk");
-      p.el.classList.toggle("is-rest", p.state === "rest");
     });
   }
 
-  function cyclePerson(p) {
-    if (!p.lines || !p.lines.length) return;
-    p.variant = ((p.variant || 0) + 1) % p.lines.length;
-    if (p.bbText) p.bbText.textContent = p.lines[p.variant];
+  function focusPerson(p) {
+    openKey = p.key;
+    if (p.lines && p.lines.length) {
+      p.variant = ((p.variant || 0) + 1) % p.lines.length;
+      if (p.bbText) p.bbText.textContent = p.lines[p.variant];
+    }
+    applyOpen();
     if (p.el) {
       p.el.classList.remove("pop");
       void p.el.offsetWidth;
@@ -699,19 +733,29 @@
     }
   }
 
+  function applyOpen() {
+    PEOPLE.forEach(function (p) {
+      if (!p.el) return;
+      var open = p.key === openKey;
+      p.el.classList.toggle("is-open", open);
+      p.el.classList.toggle("is-mini", !open);
+      if (open && p.lines) p.bbText.textContent = p.lines[p.variant || 0];
+    });
+  }
+
   function drawFrame(t) {
     ctx.drawImage(bg, 0, 0);
 
-    /* sortY: 이 높이보다 발이 낮은(앞쪽) 사람은 가구 앞에, 높은(뒤쪽) 사람은 가구 뒤에 그려짐 */
+    /* sortY: 발 높이보다 뒤(작은 y)에 있는 사람은 가구에 가려짐 */
     var items = [
-      { y: 162, fn: function () { drawStoreChair(ctx); } },
-      { y: 170, fn: function () { drawCeoChair(ctx); } },
+      { y: 150, fn: function () { drawStoreChair(ctx); } },
+      { y: 178, fn: function () { drawCeoChair(ctx); } },
       { y: 190, fn: function () { drawStoreTable(ctx); } },
-      { y: 196, fn: function () { drawCeoDesk(ctx, t); } },
-      { y: 219, fn: function () { drawCafe(ctx, t); } },
-      { y: 238, fn: function () { drawFloorPlant(ctx, 366, 238); } },
-      { y: 240, fn: function () { drawFloorPlant(ctx, 20, 240); } },
-      { y: 250, fn: function () { drawCat(ctx, t); } }
+      { y: 200, fn: function () { drawCeoDesk(ctx, t); } },
+      { y: 214, fn: function () { drawCafe(ctx, t); } },
+      { y: 232, fn: function () { drawFloorPlant(ctx, 10, 232); } },
+      { y: 238, fn: function () { drawFloorPlant(ctx, 360, 238); } },
+      { y: 242, fn: function () { drawCat(ctx, t); } }
     ];
 
     PEOPLE.forEach(function (p) {
@@ -757,7 +801,6 @@
     buildHotspots();
     buildLegend();
     PEOPLE.forEach(function (p) { p.variant = 0; });
-    /* 첫 화면 한 장은 바로 그려 둔다 */
     placeBubbles();
     drawFrame(0);
     inited = true;
@@ -769,17 +812,17 @@
       var hit = null, best = 1e9;
       PEOPLE.forEach(function (p) {
         var dx = Math.abs(p.x - x);
-        var dy = Math.abs(p.y - 14 - y);
-        if (dx < 12 && dy < 18 && dx + dy < best) { best = dx + dy; hit = p; }
+        var dy = p.y - 30 - y;
+        if (dx < 15 && dy < 34 && dx + Math.abs(dy) < best) { best = dx + Math.abs(dy); hit = p; }
       });
-      if (hit) cyclePerson(hit);
+      if (hit) focusPerson(hit);
     });
     canvas.addEventListener("pointermove", function (e) {
       var rect = canvas.getBoundingClientRect();
       var x = (e.clientX - rect.left) / rect.width * W;
       var y = (e.clientY - rect.top) / rect.height * H;
       var on = PEOPLE.some(function (p) {
-        return Math.abs(p.x - x) < 12 && Math.abs(p.y - 14 - y) < 18;
+        return Math.abs(p.x - x) < 15 && Math.abs(p.y - 30 - y) < 34;
       });
       canvas.style.cursor = on ? "pointer" : "default";
     });
@@ -787,8 +830,7 @@
   }
 
   function start() {
-    if (!inited) return;
-    if (rafId) return;
+    if (!inited || rafId) return;
     lastT = 0;
     rafId = requestAnimationFrame(loop);
   }
@@ -801,7 +843,7 @@
     var agents = state.agents || {};
     var msgs = state.messages || [];
     var tasks = state.tasks || [];
-    var ledger = [];
+    var sig = [];
 
     PEOPLE.forEach(function (p) {
       var a = p.key === "ceo" ? null : agents[p.key];
@@ -818,9 +860,9 @@
       var mine = tasks.filter(function (t) { return !t.done && t.owner === owner; });
 
       var lines = [];
-      lines.push(short(note || (last && last.text) || p.defaultLine, 44));
-      if (last && note) lines.push(short(last.text, 60));
-      if (mine.length) lines.push("할 일 " + mine.length + "건 · " + short(mine[0].title, 28));
+      lines.push(short(note || (last && last.text) || p.defaultLine, 46));
+      if (last && note) lines.push(short(last.text, 64));
+      if (mine.length) lines.push("할 일 " + mine.length + "건 · " + short(mine[0].title, 26));
       lines.push(p.defaultLine);
       p.lines = lines;
       if (p.variant == null || p.variant >= lines.length) p.variant = 0;
@@ -829,8 +871,20 @@
       if (p.bbText) p.bbText.textContent = lines[p.variant];
       if (p.bbDot) p.bbDot.className = "bb-dot " + (p.working ? "on" : "off");
       if (p.el) p.el.setAttribute("data-status", p.working ? "on" : "off");
-      ledger.push(p.name + ":" + status + ":" + lines[p.variant]);
+      sig.push(p.name + ":" + status + ":" + lines[0]);
     });
+
+    /* 가장 최근에 말한 사람의 말풍선을 펼침 */
+    var newest = null;
+    for (var m = msgs.length - 1; m >= 0; m--) {
+      if (msgs[m] && msgs[m].text) { newest = msgs[m]; break; }
+    }
+    if (newest && newest.id !== sync.lastId) {
+      sync.lastId = newest.id;
+      var who = PEOPLE.filter(function (p) { return p.msgAuthor === newest.author; })[0];
+      if (who) openKey = who.key;
+    }
+    applyOpen();
 
     var legendHtml = PEOPLE.map(function (p) {
       return '<button type="button" class="lg lg-' + p.key + '" data-person="' + p.key + '">' +
@@ -842,14 +896,8 @@
       legendEl.innerHTML = legendHtml;
       legendEl.setAttribute("data-sig", legendHtml);
     }
-    stage.setAttribute("data-sig", ledger.join("|"));
+    stage.setAttribute("data-sig", sig.join("|"));
   }
 
-  global.MiniRoom = {
-    init: init,
-    start: start,
-    stop: stop,
-    sync: sync,
-    cycleAll: function () { PEOPLE.forEach(cyclePerson); }
-  };
+  global.MiniRoom = { init: init, start: start, stop: stop, sync: sync };
 })(window);

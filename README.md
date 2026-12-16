@@ -6,6 +6,18 @@
 - 화면: https://chapob.github.io/Selsel-office/
 - DB: https://selsel-office-default-rtdb.firebaseio.com
 
+## 고칠 때 (배포)
+
+GitHub Pages는 **`gh-pages` 브랜치**를 보고 있어요. `main`은 원본, `gh-pages`는 공개 사본입니다.
+수정한 뒤에는 두 브랜치에 같이 올리면 1분 안에 화면에 반영됩니다.
+
+```bash
+git push origin main && git push origin main:gh-pages
+```
+
+> 저장소 Settings → Pages → Source를 `main`으로 바꾸면 이 미러링 없이 `main`만 올려도 됩니다.
+> (Pickle의 GitHub 연결에는 Pages 설정 권한이 없어서 대신 바꿔 두지 못했어요.)
+
 ## 탭
 
 | 탭 | 내용 |
@@ -74,7 +86,7 @@ firebase-rules.json   추천(열린) 규칙 예시
 - 할 일/체크리스트: `assets/data.js`의 `TASKS` (대표 담당이면 대표실 체크리스트에 나옴)
 - 첫 화면 메모: `assets/data.js`의 `SEED_MESSAGES`
 
-수정하고 `main` 브랜치에 푸시하면 1분 안에 화면에 반영됩니다.
+수정하고 `main` 브랜치에 푸시하면 1분 안에 화면에 반영됩니다. (공개는 `gh-pages` 브랜치 — 위 '고칠 때' 참고)
 
 ## 로컬에서 보기
 

@@ -446,27 +446,121 @@
     px(g, 78, 178, 22, 4, "#c9b0e4");
   }
 
-  function drawCat(g, t) {
-    var sway = Math.floor(t / 900) % 2;
-    ell(g, 138, 238, 14, 6, "#f7c9a3");
-    ell(g, 138, 237, 12, 4, "#ffd9b8");
-    ell(g, 151, 234, 6, 5, "#f7c9a3");
-    px(g, 148, 230, 2, 3, "#f7c9a3");
-    px(g, 153, 230, 2, 3, "#f7c9a3");
-    px(g, 149, 231, 1, 1, "#f0a882");
-    px(g, 153, 231, 1, 1, "#f0a882");
-    px(g, 149, 235, 2, 1, "#8a6a4c");
-    px(g, 154, 235, 2, 1, "#8a6a4c");
-    px(g, 151, 237, 1, 1, "#f58fb0");
-    px(g, 128, 234, 3, 1, "#f0a882");
-    px(g, 126, 232 + sway, 3, 1, "#f7c9a3");
-    px(g, 126, 234 - sway, 3, 1, "#f7c9a3");
-    px(g, 136, 233, 5, 1, "#eeb488");
-    px(g, 143, 236, 4, 1, "#eeb488");
-    var z = Math.floor(t / 700) % 3;
-    px(g, 158, 226 - z, 3, 1, "rgba(122,91,214,.5)");
-    px(g, 159, 227 - z, 1, 1, "rgba(122,91,214,.4)");
-    px(g, 158, 228 - z, 3, 1, "rgba(122,91,214,.4)");
+  /* ---------- 고등어태비 고양이 2마리 ---------- */
+  var CATC = {
+    base: "#b4bac3", light: "#c9ced5", shade: "#8f959f",
+    stripe: "#4d525b", stripe2: "#383d45", belly: "#eceef1",
+    pink: "#f2a6ba", eye: "#f2c65c", z: "rgba(150,133,230,.92)"
+  };
+
+  /* 몸통 곡선을 따라 흘러내리는 고등어 줄무늬 */
+  function catStripe(g, cx, cy, rx, ry, sx, len, c) {
+    var dx = (sx - cx) / rx, t = 1 - dx * dx;
+    if (t <= 0) return;
+    px(g, sx, Math.round(cy - ry * Math.sqrt(t)) + 1, 1, len, c);
+  }
+
+  /* 1) 러그 위에서 식빵 굽으며 자는 고양이 */
+  function drawCatSleep(g, t) {
+    var ax = 168, ay = 246;
+    var s = Math.floor(t / 900) % 2;
+    ell(g, ax, ay + 1, 13, 2, "rgba(74,61,104,.14)");
+    /* 몸통 */
+    ell(g, ax, ay - 5, 13, 5, CATC.base);
+    ell(g, ax - 1, ay - 7, 10, 3, CATC.light);
+    var bars = [[-9, 3, CATC.stripe], [-6, 4, CATC.stripe2], [-2, 4, CATC.stripe], [2, 3, CATC.stripe2]];
+    for (var i = 0; i < bars.length; i++) {
+      catStripe(g, ax, ay - 5, 13, 5, ax + bars[i][0], bars[i][1], bars[i][2]);
+    }
+    /* 머리 */
+    ell(g, ax + 11, ay - 8, 6, 5, CATC.base);
+    ell(g, ax + 11, ay - 10, 4, 2, CATC.light);
+    /* 귀 */
+    px(g, ax + 7, ay - 13, 2, 3, CATC.base);
+    px(g, ax + 7, ay - 12, 1, 1, CATC.pink);
+    px(g, ax + 14, ay - 13, 2, 3, CATC.base);
+    px(g, ax + 14, ay - 12, 1, 1, CATC.pink);
+    /* 머리 줄무늬 */
+    catStripe(g, ax + 11, ay - 8, 6, 5, ax + 9, 2, CATC.stripe);
+    catStripe(g, ax + 11, ay - 8, 6, 5, ax + 13, 2, CATC.stripe2);
+    /* 감은 눈 */
+    px(g, ax + 8, ay - 8, 2, 1, CATC.stripe2);
+    px(g, ax + 13, ay - 8, 2, 1, CATC.stripe2);
+    /* 코 · 입 */
+    px(g, ax + 10, ay - 6, 4, 2, CATC.belly);
+    px(g, ax + 11, ay - 6, 2, 1, CATC.pink);
+    px(g, ax + 12, ay - 5, 1, 1, CATC.stripe);
+    /* 꼬리 (몸 왼쪽을 감아 바닥 앞쪽으로) */
+    px(g, ax - 14, ay - 4, 2, 3, CATC.base);
+    px(g, ax - 14, ay - 2, 2, 1, CATC.stripe);
+    px(g, ax - 13, ay - 4, 1, 1, CATC.light);
+    px(g, ax - 12, ay, 3, 1, CATC.base);
+    px(g, ax - 9, ay, 3, 1, CATC.stripe);
+    px(g, ax - 6 + s, ay, 4, 1, CATC.base);
+    px(g, ax - 3 + s, ay - 1, 2, 1, CATC.base);
+    /* Zzz */
+    var z = Math.floor(t / 700) % 3, zb = ay - 25 - z;
+    px(g, ax + 4, zb, 3, 1, CATC.z);
+    px(g, ax + 5, zb + 1, 1, 1, CATC.z);
+    px(g, ax + 4, zb + 2, 3, 1, CATC.z);
+    if (z >= 1) {
+      px(g, ax + 8, zb + 3, 2, 1, CATC.z);
+      px(g, ax + 8, zb + 4, 1, 1, CATC.z);
+      px(g, ax + 8, zb + 5, 2, 1, CATC.z);
+    }
+  }
+
+  /* 2) 카페 코너 옆에 앉아 있는 고양이 (귀 쫑긋 · 꼬리 살랑) */
+  function drawCatSit(g, t) {
+    var ax = 108, ay = 238;
+    var s = Math.floor(t / 900) % 2;
+    var blink = (t % 4200) > 3900;
+    var ear = (t % 5600) > 5450 ? 1 : 0;
+    ell(g, ax, ay + 1, 6, 2, "rgba(74,61,104,.16)");
+    /* 꼬리 */
+    px(g, ax + 4, ay - 7, 2, 5, CATC.base);
+    px(g, ax + 6, ay - 8, 2, 4, CATC.base);
+    px(g, ax + 6 + s, ay - 10, 2, 3, CATC.base);
+    px(g, ax + 7, ay - 6, 1, 1, CATC.stripe);
+    px(g, ax + 6, ay - 9, 2, 1, CATC.stripe);
+    px(g, ax + 6 + s, ay - 10, 1, 1, CATC.stripe2);
+    /* 엉덩이 · 몸통 */
+    ell(g, ax, ay - 4, 6, 4, CATC.base);
+    ell(g, ax, ay - 8, 4, 4, CATC.base);
+    catStripe(g, ax, ay - 4, 6, 4, ax - 4, 2, CATC.stripe);
+    catStripe(g, ax, ay - 4, 6, 4, ax + 3, 2, CATC.stripe2);
+    px(g, ax + 5, ay - 6, 1, 3, CATC.shade);
+    /* 가슴 */
+    ell(g, ax, ay - 8, 3, 3, CATC.belly);
+    /* 앞다리 · 발 */
+    px(g, ax - 4, ay - 5, 2, 5, CATC.base);
+    px(g, ax + 2, ay - 5, 2, 5, CATC.base);
+    px(g, ax - 4, ay - 1, 2, 1, CATC.belly);
+    px(g, ax + 2, ay - 1, 2, 1, CATC.belly);
+    /* 머리 */
+    ell(g, ax, ay - 14, 5, 4, CATC.base);
+    ell(g, ax - 1, ay - 16, 4, 2, CATC.light);
+    /* 귀 */
+    px(g, ax - 6, ay - 19 + ear, 2, 2, CATC.base);
+    px(g, ax - 6, ay - 18 + ear, 1, 1, CATC.pink);
+    px(g, ax - 5, ay - 17, 2, 1, CATC.base);
+    px(g, ax + 4, ay - 19, 2, 2, CATC.base);
+    px(g, ax + 5, ay - 18, 1, 1, CATC.pink);
+    px(g, ax + 3, ay - 17, 2, 1, CATC.base);
+    /* 눈 (가끔 깜빡) */
+    if (blink) {
+      px(g, ax - 4, ay - 14, 2, 1, CATC.stripe2);
+      px(g, ax + 2, ay - 14, 2, 1, CATC.stripe2);
+    } else {
+      px(g, ax - 4, ay - 15, 2, 2, CATC.eye);
+      px(g, ax + 2, ay - 15, 2, 2, CATC.eye);
+      px(g, ax - 3, ay - 14, 1, 1, CATC.stripe2);
+      px(g, ax + 2, ay - 14, 1, 1, CATC.stripe2);
+    }
+    /* 코 · 입 */
+    px(g, ax - 1, ay - 12, 2, 1, CATC.pink);
+    px(g, ax - 2, ay - 11, 4, 1, CATC.belly);
+    px(g, ax, ay - 11, 1, 1, CATC.shade);
   }
 
   function drawFloorPlant(g, x, y) {
@@ -779,8 +873,9 @@
       { y: 210, fn: function () { drawCeoDesk(ctx, t); } },
       { y: 214, fn: function () { drawCafe(ctx, t); } },
       { y: 232, fn: function () { drawFloorPlant(ctx, 16, 232); } },
+      { y: 238, fn: function () { drawCatSit(ctx, t); } },
       { y: 238, fn: function () { drawFloorPlant(ctx, 360, 238); } },
-      { y: 242, fn: function () { drawCat(ctx, t); } }
+      { y: 246, fn: function () { drawCatSleep(ctx, t); } }
     ];
 
     PEOPLE.forEach(function (p) {

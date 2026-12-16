@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>슬슬 스튜디오 · SELSEL STUDIO</title>
+<meta name="description" content="차슬기의 1인 AI 오피스 — 대표 차슬기, 비서 오이, AI 뮤즈가 함께 일하는 슬슬 스튜디오." />
+<meta name="theme-color" content="#f6f0ff" />
+<meta property="og:title" content="슬슬 스튜디오 · SELSEL STUDIO" />
+<meta property="og:description" content="차슬기의 1인 AI 오피스 · 오이 · 뮤즈가 함께 일하고 있어요" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a7ff'/%3E%3Cstop offset='1' stop-color='%23ffb3d9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' text-anchor='middle' fill='%23fff'%3E%EC%8A%AC%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="bloom bloom-a" aria-hidden="true"></div>
+<div class="bloom bloom-b" aria-hidden="true"></div>
+<div class="bloom bloom-c" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+
+  <!-- ── HEADER ─────────────────────────────────────────── -->
+  <header class="hero glass">
+    <div class="hero-row">
+      <div class="brand-mark" aria-hidden="true">슬</div>
+      <div class="hero-title">
+        <p class="eyebrow">SELSEL STUDIO</p>
+        <h1>슬슬 스튜디오</h1>
+      </div>
+      <div class="hero-actions">
+        <button id="linkBtn" class="btn btn-soft" type="button">
+          <span aria-hidden="true">🔗</span> AI 연동
+        </button>
+      </div>
+    </div>
+    <p class="hero-sub">차슬기의 1인 AI 오피스 · 오이 · 뮤즈가 함께 일하고 있어요</p>
+    <div class="hero-badges">
+      <span class="badge badge-live"><i class="dot"></i>근무 중 · 대표 차슬기 + 비서 오이 + AI 뮤즈</span>
+      <span id="connPill" class="conn conn-wait" title="Firebase Realtime Database 연결 상태">
+        <i class="conn-dot"></i><span id="connText">연동 확인 중</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ── SUMMARY ────────────────────────────────────────── -->
+  <section class="glass summary" aria-label="오피스 요약">
+    <div class="summary-head">
+      <h2>대표실 · 팀 3곳이 돌아가고 있어요</h2>
+      <span class="summary-tip">숫자는 실제 작업 목록에서 자동으로 세요</span>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <b id="statWorking">–</b>
+        <span>일하는 중</span>
+      </div>
+      <div class="stat">
+        <b id="statToday">–</b>
+        <span id="statTodayLabel">오늘 맡긴 일</span>
+      </div>
+      <div class="stat">
+        <b id="statMine">–</b>
+        <span>내 차례</span>
+      </div>
+      <div class="stat">
+        <b id="statMemo">–</b>
+        <span>협업 메모</span>
+      </div>
+    </div>
+    <div class="chips" id="agentChips"></div>
+  </section>
+
+  <!-- ── TABS ───────────────────────────────────────────── -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="사무실 탭"></nav>
+
+  <!-- ── PANEL: FLOOR ───────────────────────────────────── -->
+  <section class="panel glass" id="panel-floor" role="tabpanel" aria-labelledby="tab-floor">
+    <div class="panel-head">
+      <div>
+        <h2>전체 평면도</h2>
+        <p class="panel-sub">지금 누가 어디서 무엇을 하고 있는지 한눈에</p>
+      </div>
+      <span class="pill pill-soft" id="floorClock">–</span>
+    </div>
+
+    <div class="lounge">
+      <span class="lounge-label">복도 · 라운지</span>
+      <div class="lounge-items" aria-hidden="true">
+        <span>🪴</span><span>☕</span><span>🐈</span><span>🌷</span><span>🖨️</span>
+      </div>
+      <span class="lounge-note">오이가 커피 내리는 중</span>
+    </div>
+
+    <div class="floor" id="floor"></div>
+
+    <p class="floor-foot">방을 누르면 그 팀 탭으로 이동해요.</p>
+  </section>
+
+  <!-- ── PANEL: CHAT ────────────────────────────────────── -->
+  <section class="panel glass" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+    <div class="chat-head">
+      <div class="chat-mark" aria-hidden="true">#</div>
+      <div>
+        <h2>슬슬-스튜디오</h2>
+        <p class="panel-sub">부서 상관없이 다 같이 쓰는 방 · 대표 차슬기 + 오이 + 뮤즈</p>
+      </div>
+    </div>
+
+    <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+
+    <div class="chat-note" id="chatNote" hidden></div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="chips chips-sm" id="authorChips" role="group" aria-label="작성자 선택"></div>
+      <div class="chips chips-sm" id="quickChips" role="group" aria-label="빠른 문구"></div>
+      <div class="composer-row">
+        <textarea id="msgInput" rows="1" maxlength="600"
+          placeholder="선택한 직원/대표님 이름으로 협업 메모를 남겨 보세요"></textarea>
+        <button class="btn btn-primary" type="submit" id="sendBtn">올리기</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ── PANEL: CEO ─────────────────────────────────────── -->
+  <section class="panel glass" id="panel-ceo" role="tabpanel" aria-labelledby="tab-ceo" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>대표실</h2>
+        <p class="panel-sub">차슬기님이 확인하고 결정할 것만 모았어요</p>
+      </div>
+      <span class="pill pill-warn" id="ceoCount">–</span>
+    </div>
+    <div class="checklist" id="ceoList"></div>
+    <div class="footnote" id="ceoFoot"></div>
+  </section>
+
+  <!-- ── PANEL: STORE ───────────────────────────────────── -->
+  <section class="panel glass" id="panel-store" role="tabpanel" aria-labelledby="tab-store" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>슬슬토어팀</h2>
+        <p class="panel-sub">스마트스토어 운영 · 신상품 · 리뷰 이벤트</p>
+      </div>
+      <span class="pill" id="xmasPill">–</span>
+    </div>
+    <div id="storeBody"></div>
+  </section>
+
+  <!-- ── PANEL: QUIZ ────────────────────────────────────── -->
+  <section class="panel glass" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>이벤트·퀴즈팀</h2>
+        <p class="panel-sub">응모 완료 현황과 발표 예정일 관리</p>
+      </div>
+      <span class="pill" id="quizPill">–</span>
+    </div>
+    <div id="quizBody"></div>
+  </section>
+
+  <!-- ── PANEL: FINANCE ─────────────────────────────────── -->
+  <section class="panel glass" id="panel-fin" role="tabpanel" aria-labelledby="tab-fin" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>재무·정산팀</h2>
+        <p class="panel-sub">가격·원가·배송 조건을 숫자로 확인</p>
+      </div>
+      <span class="pill pill-soft" id="finPill">–</span>
+    </div>
+    <div id="finBody"></div>
+  </section>
+
+  <footer class="foot">
+    <span>슬슬 스튜디오 · 차슬기 + 오이 + 뮤즈</span>
+    <span id="syncStamp">–</span>
+  </footer>
+</main>
+
+<!-- ── AI 연동 모달 ─────────────────────────────────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-veil" data-close="1"></div>
+  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">FIREBASE REALTIME DATABASE</p>
+        <h2 id="modalTitle">🔗 AI 연동</h2>
+      </div>
+      <button class="modal-x" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="modal-status" id="modalStatus"></div>
+
+    <div class="modal-block">
+      <div class="block-head">
+        <h3>1. 뮤즈에게 그대로 붙여넣기</h3>
+        <button class="btn btn-mini" type="button" data-copy="#pastePrompt">복사</button>
+      </div>
+      <p class="block-desc">아래 글을 통째로 복사해서 뮤즈(AI)에게 붙여넣으면 이 방에 보고를 올릴 수 있어요.</p>
+      <pre class="code" id="pastePrompt"></pre>
+    </div>
+
+    <div class="modal-block">
+      <div class="block-head">
+        <h3>2. 연동 주소</h3>
+        <button class="btn btn-mini" type="button" data-copy="#dbUrl">복사</button>
+      </div>
+      <pre class="code code-single" id="dbUrl"></pre>
+    </div>
+
+    <div class="modal-block">
+      <div class="block-head">
+        <h3>3. 데이터 구조</h3>
+        <button class="btn btn-mini" type="button" data-copy="#schema">복사</button>
+      </div>
+      <p class="block-desc">세 갈래만 쓰면 돼요. 키 이름은 그대로 두세요.</p>
+      <pre class="code" id="schema"></pre>
+    </div>
+
+    <div class="modal-block">
+      <div class="block-head">
+        <h3>4. DB 규칙이 잠겨 있을 때</h3>
+      </div>
+      <p class="block-desc">
+        지금처럼 <code>Permission denied(401)</code>가 나오면 Firebase 콘솔에서
+        <b>Realtime Database → 규칙</b> 탭을 열고 <code>.read</code> · <code>.write</code>를 <code>true</code>로 바꾼 뒤
+        <b>게시</b>를 누르면 돼요. 열리는 순간 이 페이지가 자동으로 연결되고, 비어 있던 데이터도 한 번만 채워 넣어요.
+      </p>
+      <pre class="code" id="rules"></pre>
+      <p class="block-desc warn-text">
+        ⚠️ 규칙을 <code>true</code>로 열면 주소를 아는 사람은 누구나 읽고 쓸 수 있어요. 개인 메모는 올리지 말고,
+        꼭 필요하면 나중에 Firebase 로그인(익명 인증)을 붙여 잠그는 걸 권해요.
+      </p>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-primary" type="button" data-close="1">확인했어요</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

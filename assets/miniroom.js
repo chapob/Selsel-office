@@ -614,7 +614,7 @@
       defaultLine: "같이 일해서 기뻐요",
       stations: [
         { id: "board", x: 232, y: 210, dir: 1, kind: "work", w: 3, i: 2 },
-        { id: "cafe", x: 34, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
+        { id: "board", x: 246, y: 206, dir: -1, kind: "work", w: 1, i: 2 },
         { id: "lounge", x: 192, y: 230, dir: -1, kind: "rest", w: 1, i: 5 }
       ]
     }

@@ -227,6 +227,18 @@
       for (var sx = off; sx < W; sx += 52) px(g, sx, yy, 1, 15, P.floorSeam);
     }
 
+    /* 창문에서 들어오는 빛 */
+    g.save();
+    g.fillStyle = "rgba(255,246,214,.42)";
+    g.beginPath();
+    g.moveTo(28, 156); g.lineTo(122, 156); g.lineTo(152, 232); g.lineTo(56, 232);
+    g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,252,235,.30)";
+    g.beginPath();
+    g.moveTo(60, 156); g.lineTo(96, 156); g.lineTo(118, 232); g.lineTo(80, 232);
+    g.closePath(); g.fill();
+    g.restore();
+
     /* 러그 + 방석 */
     drawRug(g, 196, 224, 88, 27);
     ell(g, 160, 222, 11, 4, "#fff2c9");
@@ -361,38 +373,6 @@
     px(g, 208, 156, 10, 10, P.white);
     px(g, 209, 157, 8, 3, "#c9f0e2");
     px(g, 209, 161, 6, 1, "#d9cfe8");
-  }
-
-  function drawSideboard(g) {
-    /* 벽 쪽 낮은 수납장 */
-    shadowBox(g, 152, 154, 96);
-    px(g, 158, 150, 6, 6, "#c9a882");
-    px(g, 236, 150, 6, 6, "#c9a882");
-    px(g, 156, 134, 88, 16, "#f1e4f7");
-    px(g, 156, 134, 88, 2, "#fbf4fc");
-    px(g, 156, 146, 88, 4, "#e2cee9");
-    px(g, 168, 138, 30, 6, "#e7dcff");
-    px(g, 232, 138, 30, 6, "#e7dcff");
-    px(g, 152, 128, 96, 7, "#fffaf2");
-    px(g, 152, 128, 96, 2, "#fffdf9");
-    px(g, 152, 133, 96, 2, "#d9c2ef");
-    /* 우편 트레이 */
-    px(g, 160, 114, 24, 14, "#e7dcff");
-    px(g, 160, 114, 24, 2, "#f7f1ff");
-    px(g, 162, 119, 20, 1, "#c9bce4");
-    px(g, 162, 122, 16, 1, "#d8cdea");
-    /* 화분 */
-    px(g, 196, 116, 10, 12, "#c98b6b");
-    px(g, 195, 116, 12, 2, "#e0a882");
-    px(g, 200, 108, 2, 10, "#6fbf8f");
-    px(g, 196, 110, 4, 2, "#8fd6a8");
-    px(g, 203, 108, 5, 2, "#8fd6a8");
-    /* 액자 */
-    px(g, 214, 112, 16, 16, P.white);
-    px(g, 216, 114, 12, 10, "#ffe9f3");
-    px(g, 219, 117, 3, 2, "#f471a8");
-    px(g, 220, 119, 1, 2, "#f471a8");
-    px(g, 216, 126, 12, 2, "#f7c8dd");
   }
 
   function drawStoreChair(g) {
@@ -785,7 +765,6 @@
     var items = [
       { y: 150, fn: function () { drawStoreChair(ctx); } },
       { y: 178, fn: function () { drawCeoChair(ctx); } },
-      { y: 156, fn: function () { drawSideboard(ctx); } },
       { y: 190, fn: function () { drawStoreTable(ctx); } },
       { y: 200, fn: function () { drawCeoDesk(ctx, t); } },
       { y: 214, fn: function () { drawCafe(ctx, t); } },

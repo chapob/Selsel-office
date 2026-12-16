@@ -737,7 +737,7 @@
   function placeBubbles() {
     PEOPLE.forEach(function (p) {
       if (!p.el) return;
-      var headY = p.y - (p.state === "rest" ? 36 : 66);
+      var headY = p.y - (p.state === "rest" ? 52 : 70);
       p.el.style.left = (clamp(p.x, 44, W - 44) / W * 100).toFixed(2) + "%";
       p.el.style.top = (headY / H * 100).toFixed(2) + "%";
       p.el.classList.toggle("is-walking", p.state === "walk");

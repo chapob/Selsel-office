@@ -589,10 +589,10 @@
   var PEOPLE = [
     {
       key: "ceo", look: "ceo", name: "차슬기", role: "대표", tab: "ceo", msgAuthor: "대표",
-      x: 262, y: 204, dir: 1, state: "work", timer: 6, phase: -1, current: "desk",
+      x: 262, y: 214, dir: 1, state: "work", timer: 6, phase: -1, current: "desk",
       defaultLine: "오늘도 하나씩 해보자!",
       stations: [
-        { id: "desk", x: 262, y: 204, dir: 1, kind: "work", w: 5, i: 1 },
+        { id: "desk", x: 262, y: 214, dir: 1, kind: "work", w: 5, i: 1 },
         { id: "board", x: 172, y: 206, dir: 1, kind: "work", w: 2, i: 2 },
         { id: "lounge", x: 150, y: 228, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
@@ -604,7 +604,7 @@
       stations: [
         { id: "store", x: 190, y: 182, dir: 1, kind: "work", w: 5, i: 1 },
         { id: "cafe", x: 62, y: 206, dir: 1, kind: "work", w: 2, i: 3 },
-        { id: "board", x: 240, y: 208, dir: -1, kind: "work", w: 1, i: 2 },
+        { id: "board", x: 216, y: 206, dir: -1, kind: "work", w: 1, i: 2 },
         { id: "lounge", x: 232, y: 226, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
@@ -613,8 +613,8 @@
       x: 192, y: 230, dir: -1, state: "rest", timer: 9, phase: -1, current: "lounge",
       defaultLine: "같이 일해서 기뻐요",
       stations: [
-        { id: "board", x: 232, y: 210, dir: 1, kind: "work", w: 3, i: 2 },
-        { id: "board", x: 246, y: 206, dir: -1, kind: "work", w: 1, i: 2 },
+        { id: "board", x: 196, y: 208, dir: 1, kind: "work", w: 3, i: 2 },
+        { id: "store", x: 148, y: 184, dir: 1, kind: "work", w: 2, i: 2 },
         { id: "lounge", x: 192, y: 230, dir: -1, kind: "rest", w: 1, i: 5 }
       ]
     }

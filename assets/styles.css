@@ -282,9 +282,10 @@ body{
 }
 .bubble:hover{border-color:var(--purple-deep);box-shadow:2px 2px 0 rgba(122,91,214,.34)}
 .bubble.is-walking{opacity:.85}
-.bubble.is-mini{padding:2px 5px 3px;max-width:none;opacity:.92;z-index:2}
+.bubble.is-mini{padding:2px 4px;max-width:none;opacity:.94;z-index:2}
 .bubble.is-mini .bb-text,.bubble.is-mini .bb-status{display:none}
-.bubble.is-mini .bb-name{font-size:9px}
+.bubble.is-mini .bb-name{font-size:8.5px}
+.bubble.is-mini .bb-top{gap:3px}
 .bubble.is-open{z-index:4}
 .bubble.pop{animation:bubblePop .26s steps(3,end)}
 @keyframes bubblePop{0%{transform:translate(-50%,-100%) scale(.86)}100%{transform:translate(-50%,-100%) scale(1)}}

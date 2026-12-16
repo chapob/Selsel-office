@@ -241,12 +241,12 @@
 
     /* 러그 + 방석 */
     drawRug(g, 196, 224, 88, 27);
-    ell(g, 160, 222, 11, 4, "#fff2c9");
-    ell(g, 214, 220, 11, 4, "#e7dcff");
-    ell(g, 196, 226, 12, 4, "#ffe9f3");
-    px(g, 152, 220, 16, 1, "#f0dfa8");
-    px(g, 206, 218, 16, 1, "#cfc0f0");
-    px(g, 188, 224, 16, 1, "#f7c8dd");
+    ell(g, 150, 226, 11, 4, "#fff2c9");
+    ell(g, 232, 224, 11, 4, "#e7dcff");
+    ell(g, 192, 228, 12, 4, "#ffe9f3");
+    px(g, 142, 224, 16, 1, "#f0dfa8");
+    px(g, 224, 222, 16, 1, "#cfc0f0");
+    px(g, 184, 226, 16, 1, "#f7c8dd");
 
     return c;
   }
@@ -390,6 +390,12 @@
     px(g, 18, 214, 78, 3, "#d3bce8");
     px(g, 12, 214, 90, 3, "#cbb3e4");
     px(g, 18, 218, 8, 8, "#c0a6dc");
+    /* 앞면 컵 그림 */
+    px(g, 46, 196, 12, 9, "#fffdf7");
+    px(g, 48, 194, 8, 2, "#fffdf7");
+    px(g, 58, 199, 3, 4, "#fffdf7");
+    px(g, 49, 200, 6, 2, "#c99a6a");
+    px(g, 49, 206, 9, 1, "#dcc7f2");
     px(g, 88, 218, 8, 8, "#c0a6dc");
     /* 상판 */
     px(g, 8, 182, 98, 6, "#fffaf2");
@@ -412,6 +418,13 @@
     var s = Math.floor(t / 330) % 4;
     px(g, 36, 151 - s, 1, 2, "rgba(255,255,255,.9)");
     px(g, 39, 148 - ((s + 2) % 4), 1, 2, "rgba(255,255,255,.6)");
+
+    /* 케이크 진열 */
+    px(g, 62, 172, 14, 10, "#fff2fa");
+    px(g, 62, 172, 14, 1, "#ffd6e8");
+    px(g, 64, 175, 4, 4, "#ffd0e0");
+    px(g, 69, 175, 4, 4, "#ffe9a8");
+    px(g, 64, 181, 10, 1, "#e7dcf4");
 
     /* 유리병 */
     px(g, 52, 166, 10, 16, "#ffe0b0");
@@ -580,8 +593,8 @@
       defaultLine: "오늘도 하나씩 해보자!",
       stations: [
         { id: "desk", x: 262, y: 204, dir: 1, kind: "work", w: 5, i: 1 },
-        { id: "board", x: 196, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
-        { id: "lounge", x: 196, y: 226, dir: 1, kind: "rest", w: 1, i: 3 }
+        { id: "board", x: 172, y: 206, dir: 1, kind: "work", w: 2, i: 2 },
+        { id: "lounge", x: 150, y: 228, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
     {
@@ -591,18 +604,18 @@
       stations: [
         { id: "store", x: 190, y: 182, dir: 1, kind: "work", w: 5, i: 1 },
         { id: "cafe", x: 62, y: 206, dir: 1, kind: "work", w: 2, i: 3 },
-        { id: "board", x: 216, y: 208, dir: -1, kind: "work", w: 1, i: 2 },
-        { id: "lounge", x: 160, y: 224, dir: 1, kind: "rest", w: 1, i: 3 }
+        { id: "board", x: 240, y: 208, dir: -1, kind: "work", w: 1, i: 2 },
+        { id: "lounge", x: 232, y: 226, dir: 1, kind: "rest", w: 1, i: 3 }
       ]
     },
     {
       key: "muse", look: "muse", name: "뮤즈", role: "AI 뮤즈", tab: "chat", msgAuthor: "뮤즈",
-      x: 214, y: 222, dir: -1, state: "rest", timer: 9, phase: -1, current: "lounge",
+      x: 192, y: 230, dir: -1, state: "rest", timer: 9, phase: -1, current: "lounge",
       defaultLine: "같이 일해서 기뻐요",
       stations: [
         { id: "board", x: 232, y: 210, dir: 1, kind: "work", w: 3, i: 2 },
-        { id: "cafe", x: 84, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
-        { id: "lounge", x: 214, y: 222, dir: -1, kind: "rest", w: 1, i: 5 }
+        { id: "cafe", x: 34, y: 208, dir: 1, kind: "work", w: 2, i: 2 },
+        { id: "lounge", x: 192, y: 230, dir: -1, kind: "rest", w: 1, i: 5 }
       ]
     }
   ];

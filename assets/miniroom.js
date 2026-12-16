@@ -714,11 +714,11 @@
     if (p.state === "walk") {
       var dx = p.tx - p.x, dy = p.ty - p.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      var sp = 30 * dt;
+      var sp = 24 * dt;
       if (dist <= sp || dist < 0.6) {
         p.x = p.tx; p.y = p.ty; p.dir = p.tdir;
         p.state = p.targetKind === "rest" ? "rest" : "work";
-        p.timer = 7 + Math.random() * 10;
+        p.timer = 11 + Math.random() * 9;
         p.phase = -1;
       } else {
         p.x += dx / dist * sp;
@@ -737,7 +737,7 @@
   function placeBubbles() {
     PEOPLE.forEach(function (p) {
       if (!p.el) return;
-      var headY = p.y - (p.state === "rest" ? 34 : 62);
+      var headY = p.y - (p.state === "rest" ? 36 : 66);
       p.el.style.left = (clamp(p.x, 44, W - 44) / W * 100).toFixed(2) + "%";
       p.el.style.top = (headY / H * 100).toFixed(2) + "%";
       p.el.classList.toggle("is-walking", p.state === "walk");

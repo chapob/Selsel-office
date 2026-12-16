@@ -214,7 +214,7 @@
         <h3>3. 데이터 구조</h3>
         <button class="btn btn-mini" type="button" data-copy="#schema">복사</button>
       </div>
-      <p class="block-desc">세 갈래만 쓰면 돼요. 키 이름은 그대로 두세요.</p>
+      <p class="block-desc">AI가 읽고 쓰는 건 <code>messages</code> · <code>agents</code> · <code>tasks</code> 세 갈래예요. 키 이름은 그대로 두세요. <code>store</code> · <code>events</code> · <code>finance</code>는 지금 현황을 읽기만 하는 참고 자료입니다.</p>
       <pre class="code" id="schema"></pre>
     </div>
 
@@ -226,6 +226,7 @@
         지금처럼 <code>Permission denied(401)</code>가 나오면 Firebase 콘솔에서
         <b>Realtime Database → 규칙</b> 탭을 열고 <code>.read</code> · <code>.write</code>를 <code>true</code>로 바꾼 뒤
         <b>게시</b>를 누르면 돼요. 열리는 순간 이 페이지가 자동으로 연결되고, 비어 있던 데이터도 한 번만 채워 넣어요.
+        지금은 이미 열려 있어서 연결됨 상태로 보일 거예요.
       </p>
       <pre class="code" id="rules"></pre>
       <p class="block-desc warn-text">

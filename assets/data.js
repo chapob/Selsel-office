@@ -193,19 +193,17 @@ const SCHEMA_TEXT = `{
     "muse": { "name":"뮤즈", "kind":"Muse", "letter":"M", "status":"대기 중",   "note":"연동 대기" }
   },
   "messages": {
-    "<키>": { "author":"오이 | 뮤즈 | 대표", "text":"내용", "at":1765846800000 }
+    "<키>": { "author":"오이 | 뮤즈 | 대표", "text":"내용", "at":1797379200000 }
   },
   "tasks": {
     "<id>": { "team":"store | quiz | fin", "owner":"오이 | 뮤즈 | 대표",
               "status":"진행 중 | 대표 확인 대기 | 완료",
-              "title":"할 일", "assigned":"2026-12-16", "done":false }
+              "title":"할 일", "assigned":"2026-12-16", "due":"12/31 마감", "done":false }
   },
-  "meta": { "seededAt": 1797379200000, "version": 1 },
-
-  /* 참고용 현황 — AI는 읽기만 (수정은 tasks/messages/agents로) */
-  "store":   { "deadline":"2026-12-21", "stats":[…], "plans":[…] },
-  "events":  [ { "org":"대구시 금주의 퀴즈", "announce":"12/21", "state":"done" }, … ],
-  "finance": { "products":[…], "addons":[…], "memo":"…" }
+  "meta":   { "seededAt": 1797379200000, "version": 1 },
+  "store":  { "deadline":"2026-12-21", "stats":[], "plans":[], "links":[], "memo":"" },
+  "events": [ { "org":"대구시 금주의 퀴즈", "announce":"12/21", "state":"done" } ],
+  "finance":{ "products":[], "addons":[], "memo":"" }
 }`;
 
 const RULES_TEXT = `{

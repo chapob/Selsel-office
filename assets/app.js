@@ -411,7 +411,7 @@
         '<div class="msg-body"><div class="msg-meta">' +
         '<span class="msg-author">' + esc(AUTHOR_LABEL[m.author] || m.author) + "</span>" +
         '<span class="msg-time">' + esc(timeLabel(m.at)) + "</span>" +
-        (m.pending ? '<span class="msg-pending">· 기기에 저장됨</span>' : "") +
+        (m.pending ? '<span class="msg-pending">· ' + (m.queued ? "기기에 저장됨" : "올리는 중") + "</span>" : "") +
         "</div>" +
         '<div class="msg-text">' + esc(m.text) + "</div></div></div>");
     });
@@ -624,6 +624,9 @@
   function queuePending(msg) {
     pendingStore.push(msg);
     save(LS.pending, pendingStore);
+    S.messages.forEach(function (m) {
+      if (m.id === msg.id) { m.queued = true; m.pending = true; }
+    });
   }
   function dropPending(id) {
     pendingStore = pendingStore.filter(function (m) { return m.id !== id; });
@@ -641,7 +644,7 @@
       at: Date.now()
     };
     var id = "msg-" + body.at.toString(36) + "-" + Math.random().toString(36).slice(2, 7);
-    var local = { id: id, author: body.author, text: body.text, at: body.at, pending: true };
+    var local = { id: id, author: body.author, text: body.text, at: body.at, pending: true, queued: false };
     pushLocal(local);
     renderChat();
     renderStats();
@@ -654,6 +657,7 @@
     dbPut("/messages/" + id, { author: body.author, text: body.text, at: body.at })
       .then(function () {
         local.pending = false;
+        local.queued = false;
         renderChat();
       })
       .catch(function (err) {
@@ -675,9 +679,9 @@
       dbPut("/messages/" + m.id, { author: m.author, text: m.text, at: m.at })
         .then(function () {
           dropPending(m.id);
-          S.messages.forEach(function (x) { if (x.id === m.id) x.pending = false; });
+          S.messages.forEach(function (x) { if (x.id === m.id) { x.pending = false; x.queued = false; } });
           renderChat();
-            })
+        })
         .catch(function () {});
     });
   }
@@ -788,7 +792,7 @@
     TASKS.forEach(function (t) {
       tasks[t.id] = {
         team: t.team, owner: t.owner, status: t.status, title: t.title,
-        assigned: t.assigned, desc: t.desc, done: false
+        assigned: t.assigned, desc: t.desc, due: t.due || null, done: false
       };
     });
 
@@ -969,7 +973,7 @@
     });
     pendingStore.forEach(function (m) {
       if (!S.messages.some(function (x) { return x.id === m.id; })) {
-        S.messages.push({ id: m.id, author: m.author, text: m.text, at: m.at, pending: true });
+        S.messages.push({ id: m.id, author: m.author, text: m.text, at: m.at, pending: true, queued: true });
       }
     });
 

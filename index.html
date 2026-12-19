@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
-<link rel="stylesheet" href="assets/styles.css?v=20261216l" />
+<link rel="stylesheet" href="assets/styles.css?v=20261219a" />
 </head>
 <body>
 <div class="page-grid" aria-hidden="true"></div>
@@ -35,6 +35,9 @@
         <h1>슬슬 스튜디오</h1>
       </div>
       <div class="hero-actions">
+        <button id="authBtn" class="btn btn-soft" type="button">
+          <span aria-hidden="true" id="authBtnIcon">🔑</span> <span id="authBtnText">로그인</span>
+        </button>
         <button id="linkBtn" class="btn btn-soft" type="button">
           <span aria-hidden="true">🔗</span> AI 연동
         </button>
@@ -45,6 +48,9 @@
       <span class="badge badge-live"><i class="dot"></i>근무 중 · 대표 차슬기 + 비서 오이 + AI 뮤즈</span>
       <span id="connPill" class="conn conn-wait" title="Firebase Realtime Database 연결 상태">
         <i class="conn-dot"></i><span id="connText">연동 확인 중</span>
+      </span>
+      <span id="userBadge" class="badge badge-user" title="로그인한 Firebase 계정" hidden>
+        <span aria-hidden="true">👤</span><span id="userEmail"></span>
       </span>
     </div>
   </header>
@@ -187,6 +193,48 @@
   </footer>
 </main>
 
+<!-- ── 로그인 모달 ──────────────────────────────────────── -->
+<div class="modal" id="loginModal" hidden>
+  <div class="modal-veil" data-login-close="1"></div>
+  <div class="modal-card glass login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">FIREBASE AUTH · EMAIL</p>
+        <h2 id="loginTitle">🔑 로그인</h2>
+      </div>
+      <button class="modal-x" type="button" data-login-close="1" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="modal-status" id="loginStatus" hidden></div>
+
+    <form class="login-form" id="loginForm" autocomplete="on" novalidate>
+      <label class="login-field" for="loginEmail">
+        <span>이메일</span>
+        <input id="loginEmail" name="email" type="email" autocomplete="username"
+          inputmode="email" placeholder="이메일 주소" autocapitalize="off" spellcheck="false" required />
+      </label>
+      <label class="login-field" for="loginPassword">
+        <span>비밀번호</span>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password"
+          placeholder="비밀번호" required />
+      </label>
+      <p class="login-error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn-primary login-submit" type="submit" id="loginSubmit">로그인</button>
+      <p class="login-hint">Firebase에 등록한 대표님·양파·오이 계정으로 로그인해요. 로그인하면 이 브라우저에 세션이 저장돼 다음에 열 때도 이어져요.</p>
+    </form>
+
+    <div class="login-account" id="loginAccount" hidden>
+      <div class="login-who"><span class="login-who-label">로그인됨</span><b id="loginAccountEmail"></b></div>
+      <p class="login-hint">이 브라우저에 세션이 저장돼 있어요. 공용 기기에서 썼다면 꼭 로그아웃해 주세요.</p>
+      <button class="btn login-logout" type="button" id="logoutBtn">🚪 로그아웃</button>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-primary" type="button" data-login-close="1">확인했어요</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── AI 연동 모달 ─────────────────────────────────────── -->
 <div class="modal" id="modal" hidden>
   <div class="modal-veil" data-close="1"></div>
@@ -229,18 +277,20 @@
 
     <div class="modal-block">
       <div class="block-head">
-        <h3>4. DB 규칙이 잠겨 있을 때</h3>
+        <h3>4. 로그인 · DB 규칙</h3>
       </div>
       <p class="block-desc">
-        지금처럼 <code>Permission denied(401)</code>가 나오면 Firebase 콘솔에서
-        <b>Realtime Database → 규칙</b> 탭을 열고 <code>.read</code> · <code>.write</code>를 <code>true</code>로 바꾼 뒤
-        <b>게시</b>를 누르면 돼요. 열리는 순간 이 페이지가 자동으로 연결되고, 비어 있던 데이터도 한 번만 채워 넣어요.
-        지금은 이미 열려 있어서 연결됨 상태로 보일 거예요.
+        DB는 곧 <b>로그인한 계정만</b> 읽고 쓸 수 있게 잠가요. 화면 위 <b>🔑 로그인</b>을 눌러
+        Firebase에 만든 이메일/비밀번호 계정(대표님·양파·오이)으로 로그인하면 돼요.
+        로그인하면 이 브라우저에 세션이 저장돼 다음에 열 때도 바로 이어져요.
+      </p>
+      <p class="block-desc">
+        로그인했는데도 <code>Permission denied(401)</code>가 나오면 Firebase 콘솔에서
+        <b>Realtime Database → 규칙</b> 탭이 아래처럼 <code>auth != null</code>로 되어 있는지 확인해 주세요.
       </p>
       <pre class="code" id="rules"></pre>
       <p class="block-desc warn-text">
-        ⚠️ 규칙을 <code>true</code>로 열면 주소를 아는 사람은 누구나 읽고 쓸 수 있어요. 개인 메모는 올리지 말고,
-        꼭 필요하면 나중에 Firebase 로그인(익명 인증)을 붙여 잠그는 걸 권해요.
+        ⚠️ 이메일·비밀번호와 로그인 토큰은 화면·메모·이 글에 절대 적지 마세요. 공용 기기에서는 다 쓰고 나서 꼭 로그아웃하세요.
       </p>
     </div>
 
@@ -252,8 +302,8 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="assets/data.js?v=20261216l"></script>
+<script src="assets/data.js?v=20261219a"></script>
 <script src="assets/miniroom.js?v=20261216l"></script>
-<script src="assets/app.js?v=20261216l"></script>
+<script src="assets/app.js?v=20261219a"></script>
 </body>
 </html>

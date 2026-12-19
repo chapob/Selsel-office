@@ -532,6 +532,7 @@ body{
 }
 .modal-status.ok{background:#eafff6;border-color:#8fe3c4;color:#1a8c69}
 .modal-status.lock{background:#fff0f7;border-color:#ffc0dd;color:#b04a86}
+.modal-status[hidden]{display:none}
 .modal-block{margin:14px 16px 0}
 .block-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
 .block-head h3{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:11.5px;color:#4a3d68}
@@ -547,6 +548,34 @@ body{
 .code-single{white-space:nowrap;overflow-x:auto}
 .warn-text{color:#a04a6f;margin-top:8px}
 .modal-foot{display:flex;justify-content:flex-end;margin:16px 16px 0}
+
+/* ── 로그인 ───────────────────────────────────────────── */
+.badge[hidden]{display:none}
+.badge-user{background:#f4efff;border-color:var(--line-2);color:#5f47a0}
+.badge-user #userEmail{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login-card{width:min(430px,100%)}
+.login-form,.login-account{padding:14px 16px 0;display:flex;flex-direction:column;gap:10px}
+.login-form[hidden],.login-account[hidden]{display:none}
+.login-field{display:flex;flex-direction:column;gap:4px;font-family:var(--font-pixel);font-size:10.5px;color:#6a5a94}
+.login-field input{
+  font-family:var(--font);font-size:14px;color:var(--ink);
+  padding:9px 10px;border:2px solid var(--line-2);border-radius:2px;background:#fff;
+  box-shadow:inset 0 0 0 2px #fff, inset 2px 2px 0 rgba(211,200,232,.35);
+  outline:none;
+}
+.login-field input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(169,139,240,.25)}
+.login-error{
+  margin:0;padding:8px 11px;border-radius:2px;
+  font-size:11.8px;font-weight:700;line-height:1.5;
+  background:#fff0f7;border:2px solid #ffc0dd;color:#b04a86;
+}
+.login-error[hidden]{display:none}
+.login-submit{justify-content:center;padding:10px 12px;font-size:13px}
+.login-hint{margin:0;font-size:11.3px;color:#8d83a6;line-height:1.6}
+.login-who{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#faf7ff;border:2px solid var(--line);border-radius:2px}
+.login-who-label{font-family:var(--font-pixel);font-size:10px;color:#8d83a6;white-space:nowrap}
+.login-who b{font-size:14px;color:#3f3658;word-break:break-all}
+.login-logout{align-self:flex-start}
 
 /* ── 푸터 · 토스트 ────────────────────────────────────── */
 .foot{
@@ -578,8 +607,10 @@ body{
   .panel{padding:14px 12px 18px}
   .grid2,.grid-auto{grid-template-columns:1fr}
   .chat-stream{max-height:none}
+  .hero-actions{flex-direction:row}
   .modal-head,.modal-block,.modal-foot{padding-left:12px;padding-right:12px}
   .modal-block,.modal-status{margin-left:12px;margin-right:12px}
+  .login-form,.login-account{padding-left:12px;padding-right:12px}
   .modal-status{padding-left:10px;padding-right:10px}
   .composer-row{flex-wrap:wrap}
   #msgInput{flex-basis:100%}

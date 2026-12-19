@@ -12,16 +12,20 @@
   var LS = {
     pending: "selsel.msg.pending",
     checks: "selsel.tasks",
-    author: "selsel.author"
+    author: "selsel.author",
+    auth: "selsel.auth"
   };
 
   var S = {
-    mode: "wait",        // wait | live | locked | off
+    mode: "wait",        // wait | live | locked | auth | off
     messages: [],        // {id, author, text, at, pending}
     agents: {},          // id -> agent
     tasks: {},           // id -> {done, status}
     checks: load(LS.checks, {}),
     author: localStorage.getItem(LS.author) || "대표",
+    auth: loadAuth(),    // {idToken, refreshToken, email, expiresAt} | null
+    loginAutoShown: false,
+    loginBusy: false,
     sse: null,
     sseTimer: null,
     syncTimer: null,
@@ -82,64 +86,206 @@
     wait:   { cls: "conn-wait",   text: "연동 확인 중" },
     live:   { cls: "conn-live",   text: "실시간 연동 중" },
     locked: { cls: "conn-locked", text: "DB 잠김 · 로컬 저장" },
+    auth:   { cls: "conn-locked", text: "로그인 필요 · 로컬 저장" },
     off:    { cls: "conn-off",    text: "오프라인 · 로컬 저장" }
   };
 
   function setMode(m) {
     S.mode = m;
     var pill = $("#connPill"), txt = $("#connText");
-    if (!pill || !txt) return;
-    var info = MODE_TEXT[m] || MODE_TEXT.off;
-    pill.className = "conn " + info.cls;
-    txt.textContent = info.text;
+    if (pill && txt) {
+      var info = MODE_TEXT[m] || MODE_TEXT.off;
+      pill.className = "conn " + info.cls;
+      txt.textContent = info.text;
+    }
     renderChatNote();
     renderModalStatus();
+    renderStamp();
   }
 
-  /* ── Firebase REST ─────────────────────────────────────── */
-  function dbUrl(path) {
-    var p = String(path || "").replace(/^\/+/, "");
-    return DB_URL + "/" + (p ? p + ".json" : ".json");
+  /* ── Firebase Auth (REST · 이메일/비밀번호) ──────────────── */
+  var IDENTITY_URL = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=";
+  var TOKEN_URL = "https://securetoken.googleapis.com/v1/token?key=";
+
+  function authKey() { return encodeURIComponent(FIREBASE_CONFIG.apiKey); }
+  function makeErr(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
+
+  /* localStorage: {idToken, refreshToken, email, expiresAt} */
+  function loadAuth() {
+    var a = load(LS.auth, null);
+    if (!a || typeof a !== "object" || !a.idToken || !a.refreshToken) return null;
+    return {
+      idToken: String(a.idToken),
+      refreshToken: String(a.refreshToken),
+      email: String(a.email || ""),
+      expiresAt: Number(a.expiresAt) || 0
+    };
   }
 
-  function dbGet(path) {
-    return fetch(dbUrl(path), { cache: "no-store" }).then(function (r) {
-      if (r.status === 401 || r.status === 403) {
-        var e1 = new Error("locked"); e1.code = "locked"; throw e1;
-      }
-      if (!r.ok) { var e2 = new Error("http " + r.status); e2.code = "http"; throw e2; }
-      return r.json();
-    });
+  function saveAuth(a) {
+    S.auth = a || null;
+    if (a) save(LS.auth, a);
+    else { try { localStorage.removeItem(LS.auth); } catch (e) {} }
+    renderAuthUi();
   }
 
-  function dbPut(path, body) {
-    return fetch(dbUrl(path), {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+  var refreshing = null;
+  function refreshSession() {
+    if (refreshing) return refreshing;
+    var a = S.auth;
+    if (!a || !a.refreshToken) return Promise.reject(makeErr("no-refresh"));
+    refreshing = fetch(TOKEN_URL + authKey(), {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(a.refreshToken),
       cache: "no-store"
     }).then(function (r) {
-      if (r.status === 401 || r.status === 403) {
-        var e1 = new Error("locked"); e1.code = "locked"; throw e1;
-      }
-      if (!r.ok) throw new Error("http " + r.status);
-      return r.json();
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.id_token) {
+          var e = makeErr("refresh-failed", (j.error && (j.error.message || j.error)) || ("http " + r.status));
+          e.status = r.status;
+          throw e;
+        }
+        var next = {
+          idToken: j.id_token,
+          refreshToken: j.refresh_token || a.refreshToken,
+          email: j.email || a.email || "",
+          expiresAt: Date.now() + (Number(j.expires_in) || 3600) * 1000
+        };
+        saveAuth(next);
+        return next;
+      });
     });
+    refreshing = refreshing.then(
+      function (v) { refreshing = null; return v; },
+      function (e) { refreshing = null; throw e; }
+    );
+    return refreshing;
   }
 
-  function dbPost(path, body) {
-    return fetch(dbUrl(path), {
+  /* 토큰이 없으면 거부, 만료 직전이면 갱신해서 돌려준다 */
+  function ensureToken() {
+    var a = S.auth;
+    if (!a) return Promise.reject(makeErr("no-session"));
+    if (a.expiresAt && Date.now() < a.expiresAt - 60000) return Promise.resolve(a);
+    return refreshSession();
+  }
+
+  function signIn(email, password) {
+    return fetch(IDENTITY_URL + authKey(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true }),
       cache: "no-store"
     }).then(function (r) {
-      if (r.status === 401 || r.status === 403) {
-        var e1 = new Error("locked"); e1.code = "locked"; throw e1;
-      }
-      if (!r.ok) throw new Error("http " + r.status);
-      return r.json();
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.idToken) {
+          var e = makeErr("signin", (j.error && j.error.message) || ("http " + r.status));
+          e.apiCode = (j.error && j.error.message) || ("http " + r.status);
+          throw e;
+        }
+        var a = {
+          idToken: j.idToken,
+          refreshToken: j.refreshToken,
+          email: j.email || email,
+          expiresAt: Date.now() + (Number(j.expiresIn) || 3600) * 1000
+        };
+        saveAuth(a);
+        return a;
+      });
     });
+  }
+
+  function signInErrorText(err) {
+    var code = String((err && (err.apiCode || err.code)) || "");
+    if (!code) return "인터넷에 연결할 수 없어요. 연결을 확인하고 다시 해 보세요.";
+    if (/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_EMAIL|MISSING_PASSWORD|WRONG_PASSWORD/i.test(code)) {
+      return "이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.";
+    }
+    if (/USER_DISABLED/i.test(code)) return "이 계정은 사용 중지됐어요. Firebase 콘솔에서 확인해 주세요.";
+    if (/TOO_MANY_ATTEMPTS_TRY_LATER/i.test(code)) return "시도가 너무 많아요. 잠시 뒤에 다시 해 보세요.";
+    if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/i.test(code)) {
+      return "Firebase 콘솔에서 이메일/비밀번호 로그인이 꺼져 있어요.";
+    }
+    if (/network|failed to fetch/i.test(code)) return "인터넷에 연결할 수 없어요. 연결을 확인하고 다시 해 보세요.";
+    return "로그인하지 못했어요. 잠시 뒤에 다시 해 보세요.";
+  }
+
+  /* ── Firebase REST (모든 요청에 idToken을 ?auth= 로 붙인다) ── */
+  function dbUrl(path, token) {
+    var p = String(path || "").replace(/^\/+/, "").replace(/\/+$/, "");
+    var url = DB_URL + "/" + (p ? p + ".json" : ".json");
+    if (token) url += "?auth=" + encodeURIComponent(token);
+    return url;
+  }
+
+  /* 401/403 → 토큰 갱신 1회 → 재시도 → 그래도 실패하면 로그인 화면 안내 */
+  function dbRequest(method, path, body, retried) {
+    var opts = { method: method, cache: "no-store", headers: {} };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    var tokenPromise;
+    if (S.auth) {
+      tokenPromise = ensureToken().catch(function () {
+        handleAuthLost("세션이 만료됐어요. 다시 로그인해 주세요.");
+        throw makeErr("auth", "session expired");
+      });
+    } else {
+      /* 로그인 전에는 토큰 없이 한 번 시도해 본다(규칙이 아직 열려 있으면 그대로 동작) */
+      tokenPromise = Promise.resolve(null);
+    }
+    return tokenPromise.then(function (auth) {
+      var token = auth && auth.idToken;
+      return fetch(dbUrl(path, token), opts).then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          if (S.auth && !retried) {
+            /* 토큰이 만료·무효할 수 있으니 한 번만 갱신해서 다시 시도 */
+            return refreshSession().then(function () {
+              return dbRequest(method, path, body, true);
+            }, function () {
+              handleAuthLost("세션이 만료됐어요. 다시 로그인해 주세요.");
+              throw makeErr("auth", "refresh failed");
+            });
+          }
+          if (S.auth) {
+            /* 새 토큰으로도 거부됨: 계정 권한이나 DB 규칙 문제 */
+            needLogin("이 계정으로는 DB에 접근할 수 없어요. 로그아웃 후 다른 계정으로 다시 로그인하거나 DB 규칙을 확인해 주세요.");
+          } else {
+            needLogin("로그인이 필요해요. 이메일과 비밀번호로 로그인하면 이어서 볼 수 있어요.");
+          }
+          throw makeErr("locked", "permission denied");
+        }
+        if (!r.ok) throw makeErr("http", "http " + r.status);
+        return r.json();
+      });
+    });
+  }
+
+  function dbGet(path) { return dbRequest("GET", path); }
+  function dbPut(path, body) { return dbRequest("PUT", path, body); }
+  function dbPost(path, body) { return dbRequest("POST", path, body); }
+  function dbPatch(path, body) { return dbRequest("PATCH", path, body); }
+  function dbDelete(path) { return dbRequest("DELETE", path, undefined); }
+
+  /* ── 로그인 화면 안내 ───────────────────────────────────── */
+  function needLogin(msg, force) {
+    setMode(S.auth ? "locked" : "auth");
+    var modal = $("#loginModal");
+    if (force || (modal && modal.hidden && !S.loginAutoShown)) {
+      S.loginAutoShown = true;
+      openLogin(msg || "");
+    }
+  }
+
+  function handleAuthLost(msg) {
+    saveAuth(null);
+    stopSSE();
+    S.loginAutoShown = true;
+    setMode("auth");
+    var modal = $("#loginModal");
+    if (modal && modal.hidden) openLogin(msg || "로그인이 필요해요. 이메일과 비밀번호로 로그인해 주세요.");
   }
 
   /* ── DB → 화면 ─────────────────────────────────────────── */
@@ -383,8 +529,16 @@
       return;
     }
     note.hidden = false;
-    note.textContent = "지금은 DB가 잠겨 있어서 메모를 이 기기에만 저장해요. " +
-      "🔗 AI 연동에서 DB 규칙을 열면 쌓인 메모가 자동으로 올라가요.";
+    if (S.mode === "auth") {
+      note.textContent = "로그인이 필요해요. 위 🔑 로그인 버튼을 눌러 로그인하면 메모가 DB에 저장돼요. " +
+        "지금 남기는 메모는 이 기기에만 저장됐다가 로그인하면 자동으로 올라가요.";
+      return;
+    }
+    note.textContent = S.auth
+      ? "로그인은 됐는데 DB에 접근할 수 없어요. 잠시 뒤 다시 시도하거나 로그아웃 후 다시 로그인해 주세요. " +
+        "지금 남기는 메모는 이 기기에만 저장돼요."
+      : "지금은 DB가 잠겨 있어서 메모를 이 기기에만 저장해요. " +
+        "🔑 로그인으로 로그인하면 쌓인 메모가 자동으로 올라가요.";
   }
 
   function renderComposer() {
@@ -564,6 +718,8 @@
       el.textContent = "마지막 동기화 " + timeLabel(S.lastSync);
     } else if (S.mode === "locked") {
       el.textContent = "DB 잠김 · 이 기기에 저장 중";
+    } else if (S.mode === "auth") {
+      el.textContent = "로그인 필요 · 이 기기에 저장 중";
     } else if (S.mode === "off") {
       el.textContent = "오프라인 · 이 기기에 저장 중";
     } else {
@@ -577,7 +733,8 @@
     var info = {
       wait: ["", "지금 연결을 확인하고 있어요. 잠시만 기다려 주세요."],
       live: ["ok", "✅ 지금 실시간으로 연결돼 있어요. 이 방에 남긴 메모가 뮤즈에게도 바로 보여요."],
-      locked: ["lock", "🔒 DB가 잠겨 있어요(401 Permission denied). 아래 4번대로 규칙을 열면 바로 연결되고, 이 기기에 저장된 메모도 자동으로 올라가요."],
+      locked: ["lock", "🔒 DB가 잠겨 있어요(401 Permission denied). 위 🔑 로그인으로 로그인하거나, 로그인해도 안 되면 Firebase 콘솔 → Realtime Database → 규칙이 auth != null인지 확인해 주세요."],
+      auth: ["lock", "🔑 로그인이 필요해요. 위 🔑 로그인을 눌러 이메일/비밀번호로 로그인하면 DB와 다시 연결돼요."],
       off: ["", "📴 지금은 Firebase에 닿지 않아요. 화면은 이 기기에 저장된 내용으로 돌아가요."]
     }[S.mode] || ["", ""];
     el.className = "modal-status" + (info[0] ? " " + info[0] : "");
@@ -627,8 +784,8 @@
         renderChat();
       })
       .catch(function (err) {
-        if (err && err.code === "locked") {
-          setMode("locked");
+        if (err && (err.code === "locked" || err.code === "auth")) {
+          setMode(S.auth && err.code === "locked" ? "locked" : "auth");
           queuePending({ id: id, author: body.author, text: body.text, at: body.at });
           toast("DB가 잠겨 있어 기기에 저장했어요");
         } else {
@@ -657,9 +814,9 @@
     if (S.inflight) return Promise.resolve();
     S.inflight = true;
     return Promise.all([
-      dbGet("/messages").catch(function (e) { if (e.code === "locked") throw e; return undefined; }),
-      dbGet("/agents").catch(function (e) { if (e.code === "locked") throw e; return undefined; }),
-      dbGet("/tasks").catch(function (e) { if (e.code === "locked") throw e; return undefined; })
+      dbGet("/messages").catch(function (e) { if (e.code === "locked" || e.code === "auth") throw e; return undefined; }),
+      dbGet("/agents").catch(function (e) { if (e.code === "locked" || e.code === "auth") throw e; return undefined; }),
+      dbGet("/tasks").catch(function (e) { if (e.code === "locked" || e.code === "auth") throw e; return undefined; })
     ]).then(function (res) {
       S.inflight = false;
       var msgs = res[0], agentsObj = res[1], tasksObj = res[2];
@@ -683,9 +840,8 @@
       scheduleSync(8000);
     }).catch(function (err) {
       S.inflight = false;
-      if (err && err.code === "locked") {
-        setMode("locked");
-        renderStamp();
+      if (err && (err.code === "locked" || err.code === "auth")) {
+        setMode(S.auth && err.code === "locked" ? "locked" : "auth");
         scheduleSync(15000);
       } else {
         setMode("off");
@@ -703,10 +859,16 @@
     }, ms);
   }
 
+  function stopSSE() {
+    if (S.sse) { try { S.sse.close(); } catch (e) {} S.sse = null; }
+    if (S.sseTimer) { clearTimeout(S.sseTimer); S.sseTimer = null; }
+  }
+
   function startSSE() {
     if (S.sse || typeof window.EventSource === "undefined") return;
+    var token = S.auth && S.auth.idToken;
     var es;
-    try { es = new EventSource(dbUrl("")); } catch (e) { return; }
+    try { es = new EventSource(dbUrl("", token)); } catch (e) { return; }
     S.sse = es;
     var gotData = false;
     var onData = function () {
@@ -735,8 +897,8 @@
     setMode("wait");
     refresh();
     /* 처음 한 번은 '비어 있으면 채워 넣기'까지 확인 */
-    Promise.all([dbGet("/meta").catch(function (e) { if (e.code === "locked") throw e; return undefined; }),
-                 dbGet("/messages").catch(function (e) { if (e.code === "locked") throw e; return undefined; })])
+    Promise.all([dbGet("/meta").catch(function (e) { if (e.code === "locked" || e.code === "auth") throw e; return undefined; }),
+                 dbGet("/messages").catch(function (e) { if (e.code === "locked" || e.code === "auth") throw e; return undefined; })])
       .then(function (res) {
         var meta = res[0], msgs = res[1];
         if (!meta && !msgs) return seed();
@@ -811,9 +973,9 @@
     $("#modal").hidden = false;
     document.body.style.overflow = "hidden";
     renderModalStatus();
-    var card = $(".modal-card");
+    var card = $("#modal .modal-card");
     if (card) card.scrollTop = 0;
-    var btn = $(".modal-card .btn-primary");
+    var btn = $("#modal .btn-primary");
     if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
   }
   function closeModal() {
@@ -821,6 +983,125 @@
     document.body.style.overflow = "";
     var link = $("#linkBtn");
     if (link) link.focus();
+  }
+
+  /* ── 로그인 화면 ─────────────────────────────────────── */
+  function renderAuthUi() {
+    var signed = !!S.auth;
+    var btnIcon = $("#authBtnIcon"), btnText = $("#authBtnText");
+    if (btnIcon) btnIcon.textContent = signed ? "👤" : "🔑";
+    if (btnText) btnText.textContent = signed ? "내 계정" : "로그인";
+    var badge = $("#userBadge"), emailEl = $("#userEmail");
+    if (badge) badge.hidden = !signed;
+    if (emailEl) emailEl.textContent = signed ? (S.auth.email || "로그인됨") : "";
+    var authBtn = $("#authBtn");
+    if (authBtn) authBtn.setAttribute("aria-label", signed ? "내 계정 · 로그아웃" : "로그인");
+  }
+
+  function renderLoginView() {
+    var form = $("#loginForm"), acct = $("#loginAccount");
+    if (!form || !acct) return;
+    var signed = !!S.auth;
+    form.hidden = signed;
+    acct.hidden = !signed;
+    var emailEl = $("#loginAccountEmail");
+    if (emailEl) emailEl.textContent = signed ? (S.auth.email || "(이메일 없음)") : "";
+    var title = $("#loginTitle");
+    if (title) title.textContent = signed ? "👤 내 계정" : "🔑 로그인";
+  }
+
+  function setLoginStatus(cls, text) {
+    var el = $("#loginStatus");
+    if (!el) return;
+    if (!text) { el.hidden = true; el.className = "modal-status"; el.textContent = ""; return; }
+    el.hidden = false;
+    el.className = "modal-status" + (cls ? " " + cls : "");
+    el.textContent = text;
+  }
+
+  function showLoginError(msg) {
+    var el = $("#loginError");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideLoginError() {
+    var el = $("#loginError");
+    if (!el) return;
+    el.textContent = "";
+    el.hidden = true;
+  }
+
+  function openLogin(msg) {
+    var m = $("#loginModal");
+    if (!m) return;
+    m.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderLoginView();
+    renderAuthUi();
+    hideLoginError();
+    setLoginStatus(msg ? "lock" : "", msg || "");
+    var card = $("#loginModal .modal-card");
+    if (card) card.scrollTop = 0;
+    var focusEl = S.auth ? $("#logoutBtn") : $("#loginEmail");
+    if (focusEl) { try { focusEl.focus({ preventScroll: true }); } catch (e) { focusEl.focus(); } }
+  }
+
+  function closeLogin() {
+    var m = $("#loginModal");
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    document.body.style.overflow = "";
+    var authBtn = $("#authBtn");
+    if (authBtn) authBtn.focus();
+  }
+
+  function submitLogin(ev) {
+    if (ev) ev.preventDefault();
+    if (S.loginBusy) return;
+    var emailEl = $("#loginEmail"), pwEl = $("#loginPassword"), btn = $("#loginSubmit");
+    if (!emailEl || !pwEl || !btn) return;
+    var email = (emailEl.value || "").trim();
+    var pw = pwEl.value || "";
+    hideLoginError();
+    if (!email) { showLoginError("이메일을 입력해 주세요."); emailEl.focus(); return; }
+    if (!pw) { showLoginError("비밀번호를 입력해 주세요."); pwEl.focus(); return; }
+
+    S.loginBusy = true;
+    btn.disabled = true;
+    btn.textContent = "로그인 중…";
+
+    signIn(email, pw).then(function (a) {
+      S.loginBusy = false;
+      btn.disabled = false;
+      btn.textContent = "로그인";
+      pwEl.value = "";
+      S.loginAutoShown = false;
+      hideLoginError();
+      setLoginStatus("ok", "✅ " + (a.email || email) + " 계정으로 로그인했어요.");
+      toast("로그인했어요 · " + (a.email || email));
+      renderAuthUi();
+      renderLoginView();
+      bootstrap();
+    }).catch(function (err) {
+      S.loginBusy = false;
+      btn.disabled = false;
+      btn.textContent = "로그인";
+      showLoginError(signInErrorText(err));
+    });
+  }
+
+  function logout() {
+    saveAuth(null);
+    stopSSE();
+    S.loginAutoShown = false;
+    hideLoginError();
+    setLoginStatus("", "");
+    renderLoginView();
+    toast("로그아웃했어요");
+    /* 세션 없이 다시 연결 시도: 규칙이 열려 있으면 그대로 보이고, 잠겨 있으면 로그인 안내 */
+    setMode("wait");
+    bootstrap();
   }
 
   function copyText(text, label) {
@@ -908,8 +1189,18 @@
       }
     });
 
+    /* 로그인 */
+    $("#authBtn").addEventListener("click", function () { openLogin(""); });
+    $("#loginModal").addEventListener("click", function (e) {
+      if (e.target.closest("[data-login-close]")) closeLogin();
+    });
+    $("#loginForm").addEventListener("submit", submitLogin);
+    $("#logoutBtn").addEventListener("click", logout);
+
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !$("#modal").hidden) closeModal();
+      if (e.key !== "Escape") return;
+      if (!$("#loginModal").hidden) closeLogin();
+      if (!$("#modal").hidden) closeModal();
     });
 
     document.addEventListener("visibilitychange", function () {
@@ -953,6 +1244,8 @@
     bind();
     if (window.MiniRoom) MiniRoom.init({ onOpenTab: selectTab, onToast: toast });
     selectTab("floor");
+    renderAuthUi();
+    renderLoginView();
     renderAll();
     bootstrap();
 

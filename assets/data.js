@@ -3,7 +3,18 @@
    값은 2026-12-16 차슬기님 작업 기록에서 가져온 실제 내용.
    ============================================================ */
 
-const DB_URL = "https://selsel-office-default-rtdb.firebaseio.com";
+/* Firebase 웹 앱 설정 (Firebase 콘솔 → 프로젝트 설정 → 내 앱). 비밀번호가 아니라 공개 설정값이에요. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCRI7VGv0tv0u8T_PDFW5ATrbIz7tC3zSA",
+  authDomain: "selsel-office.firebaseapp.com",
+  databaseURL: "https://selsel-office-default-rtdb.firebaseio.com",
+  projectId: "selsel-office",
+  storageBucket: "selsel-office.firebasestorage.app",
+  messagingSenderId: "401267761486",
+  appId: "1:401267761486:web:c2fe4bfdfcc144c5ccbe1f"
+};
+
+const DB_URL = FIREBASE_CONFIG.databaseURL;
 const SITE_URL = "https://chapob.github.io/Selsel-office/";
 
 /* 팀(방) 정의 — 평면도와 탭이 함께 씀 */
@@ -181,7 +192,11 @@ PUT ${DB_URL}/agents/muse.json
 PUT ${DB_URL}/tasks/<영문id>.json
 {"team":"store|quiz|fin","title":"할 일","owner":"뮤즈","status":"진행 중","assigned":"YYYY-MM-DD"}
 
-규칙이 잠겨 있으면 401 Permission denied가 돌아온다. 그때는 Firebase 콘솔 → Realtime Database → 규칙에서 .read/.write를 true로 게시해야 한다.`;
+[인증] 이 DB는 로그인한 계정만 읽고 쓸 수 있게 잠글 예정이다(auth != null).
+그때부터는 Firebase 로그인으로 받은 idToken을 모든 요청 주소 끝에 ?auth=<idToken>으로 붙여야 한다.
+예: GET ${DB_URL}/messages.json?auth=<idToken>
+비밀번호와 토큰은 이 글에 적지 말고, 각자 로그인한 세션에서만 쓴다.
+401 Permission denied가 돌아오면 토큰이 없거나 만료된 것이다.`;
 
 const SCHEMA_TEXT = `{
   "agents": {
@@ -204,7 +219,7 @@ const SCHEMA_TEXT = `{
 
 const RULES_TEXT = `{
   "rules": {
-    ".read": true,
-    ".write": true
+    ".read": "auth != null",
+    ".write": "auth != null"
   }
 }`;

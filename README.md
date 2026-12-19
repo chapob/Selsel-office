@@ -34,27 +34,33 @@ git push origin main && git push origin main:gh-pages
 | 상태 | 뜻 | 화면 |
 | --- | --- | --- |
 | 🟢 실시간 연동 중 | DB에 읽고 쓰기 모두 됨 | 메모가 바로 올라가고 8초마다 새로 읽음 + 실시간 스트림 |
-| 🔒 DB 잠김 · 로컬 저장 | 규칙이 `false`라 401 | 기본 데이터로 정상 표시, 메모는 이 기기에만 저장 |
+| 🔑 로그인 필요 · 로컬 저장 | DB 규칙이 `auth != null`이라 로그인 전에는 401 | 기본 데이터로 정상 표시, 메모는 이 기기에만 저장. 🔑 로그인으로 로그인하면 쌓인 메모가 자동으로 올라감 |
+| 🔒 DB 잠김 · 로컬 저장 | 로그인은 됐는데 거부됨(403 등) | 위와 같음 |
 | ⚪ 오프라인 · 로컬 저장 | Firebase에 닿지 않음 | 위와 같음 |
 
-DB가 잠겨 있어도 화면은 깨지지 않습니다. 규칙을 여는 순간 자동으로 연결되고,
+DB가 잠겨 있어도 화면은 깨지지 않습니다. 로그인하는 순간 자동으로 연결되고,
 이 기기에 쌓인 메모가 자동으로 올라갑니다. 비어 있는 DB면 기본 데이터를 한 번만 채워 넣습니다.
 
-### 규칙 열기
+### 로그인 · 규칙 잠그기
+
+Firebase 콘솔 → Authentication에서 이메일/비밀번호 로그인을 켜고 계정(대표님·양파·오이)을 만든 뒤,
+화면 위 **🔑 로그인** 버튼으로 그 계정으로 로그인합니다. 로그인 세션은 브라우저 `localStorage`(`selsel.auth`)에 저장되고,
+토큰이 만료되기 전에 자동으로 갱신됩니다. 모든 DB 요청에는 `?auth=<idToken>`이 붙습니다.
 
 Firebase 콘솔 → Realtime Database → **규칙** 탭:
 
 ```json
 {
   "rules": {
-    ".read": true,
-    ".write": true
+    ".read": "auth != null",
+    ".write": "auth != null"
   }
 }
 ```
 
-> ⚠️ 이렇게 열면 주소를 아는 사람은 누구나 읽고 쓸 수 있어요. 개인 메모는 올리지 말고,
-> 필요하면 나중에 Firebase 익명 인증을 붙여 잠그는 걸 권해요. 같은 내용이 `firebase-rules.json`에 있어요.
+> ⚠️ 이렇게 잠그면 로그인한 계정만 읽고 쓸 수 있어요. 같은 내용이 `firebase-rules.json`에 있어요.
+> 미니앱(`mini-apps/selsel-office/`)의 백엔드 프록시와 15분 감시 스크립트는 아직 인증 없이 요청하므로,
+> 규칙을 잠그기 전에 토큰을 붙이도록 고쳐야 해요.
 
 ## 뮤즈(AI)에게 붙여넣는 문장
 
@@ -68,14 +74,16 @@ Firebase 콘솔 → Realtime Database → **규칙** 탭:
 | 일 추가하기 | `PUT /tasks/<id>.json` `{"team":"store","title":"...","owner":"뮤즈","status":"진행 중","assigned":"2026-12-16"}` |
 | 실시간 받기 | `GET /messages.json` + `Accept: text/event-stream` |
 
+규칙이 잠긴 뒤에는 모든 주소 끝에 `?auth=<idToken>`을 붙여야 합니다(로그인: `accounts:signInWithPassword`, 갱신: `securetoken.googleapis.com/v1/token`).
+
 ## 파일
 
 ```
-index.html            화면 뼈대
+index.html            화면 뼈대 (+ 로그인 모달)
 assets/styles.css     파스텔 글래스모피즘 스타일 (모바일/PC 반응형)
-assets/data.js        내용 + 기본 시드 데이터 · 연동 안내 문구
-assets/app.js         렌더링 · Firebase REST/SSE · 로컬 저장
-firebase-rules.json   추천(열린) 규칙 예시
+assets/data.js        내용 + 기본 시드 데이터 · 연동 안내 문구 · Firebase 설정
+assets/app.js         렌더링 · Firebase Auth/REST/SSE · 로컬 저장
+firebase-rules.json   추천(로그인 필요) 규칙 예시
 .nojekyll             GitHub Pages가 파일을 그대로 올리게
 ```
 

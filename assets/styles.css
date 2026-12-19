@@ -596,7 +596,7 @@ body{
 @media (max-width:720px){
   body{padding:14px 10px 40px}
   .wrap{gap:12px}
-  .hero-row{padding:14px 14px 0;gap:10px}
+  .hero-row{padding:14px 14px 0;gap:10px;flex-wrap:wrap}
   .hero-sub{margin:10px 14px 0;font-size:13px}
   .hero-badges{margin:10px 14px 0}
   .hero{padding-bottom:14px}
@@ -607,7 +607,7 @@ body{
   .panel{padding:14px 12px 18px}
   .grid2,.grid-auto{grid-template-columns:1fr}
   .chat-stream{max-height:none}
-  .hero-actions{flex-direction:row}
+  .hero-actions{gap:6px}
   .modal-head,.modal-block,.modal-foot{padding-left:12px;padding-right:12px}
   .modal-block,.modal-status{margin-left:12px;margin-right:12px}
   .login-form,.login-account{padding-left:12px;padding-right:12px}
